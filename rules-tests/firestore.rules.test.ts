@@ -5,7 +5,7 @@ import {
   initializeTestEnvironment,
   type RulesTestEnvironment,
 } from "@firebase/rules-unit-testing";
-import { arrayUnion, doc, getDoc, getDocs, collection, setDoc, updateDoc, writeBatch, deleteDoc, serverTimestamp } from "firebase/firestore";
+import { arrayUnion, doc, getDoc, getDocs, collection, setDoc, updateDoc, writeBatch, deleteDoc, serverTimestamp, deleteField } from "firebase/firestore";
 
 let env: RulesTestEnvironment;
 
@@ -176,8 +176,11 @@ describe("member edits", () => {
     );
   });
 
-  it("lets a learner edit their own entry and vehicles, but not learner details", async () => {
-    await assertSucceeds(updateDoc(doc(db("teen"), "families/f1"), { "members.teen.name": "Teenie", "vehicles.v9": { name: "Civic" } }));
+  it("lets a learner edit their own entry, but not learner details or vehicles", async () => {
+    await assertSucceeds(updateDoc(doc(db("teen"), "families/f1"), { "members.teen.name": "Teenie" }));
+    await assertFails(updateDoc(doc(db("teen"), "families/f1"), { "vehicles.v9": { name: "Civic" } }));
+    await assertSucceeds(updateDoc(doc(db("parent"), "families/f1"), { "vehicles.v9": { name: "Civic" } }));
+    await assertFails(updateDoc(doc(db("teen"), "families/f1"), { "vehicles.v9": deleteField() }));
     await assertFails(updateDoc(doc(db("teen"), "families/f1"), { permitDate: "2026-01-01" }));
     await assertFails(updateDoc(doc(db("teen"), "families/f1"), { "learners.primary": { name: "T", dob: "2011-03-04", permitDate: "2026-01-01" } }));
   });
@@ -537,7 +540,7 @@ describe("drives: driving instructor", () => {
     await assertSucceeds(updateDoc(doc(db("parent"), "families/f1"), { "instructors.i1": { name: "Pat Jones", initials: "PJ" } }));
     await assertFails(updateDoc(doc(db("teen"), "families/f1"), { "instructors.i2": { name: "My Friend", initials: "MF" } }));
     // The teen's other family edits still go through with instructors saved
-    await assertSucceeds(updateDoc(doc(db("teen"), "families/f1"), { "vehicles.v1": { name: "Civic" } }));
+    await assertSucceeds(updateDoc(doc(db("teen"), "families/f1"), { "members.teen.name": "Teenie" }));
   });
 
   it("lets a learner time a lesson with an instructor who isn't in the log", async () => {

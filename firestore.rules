@@ -133,7 +133,7 @@ service cloud.firestore {
           );
       }
 
-      // Other members: vehicles, their own name/initials (not role), last location; supervisors also
+      // Other members: their own name/initials (not role), last location; supervisors also vehicles,
       // learner details and the driving instructors.
       function memberUpdate() {
         return request.auth.uid in resource.data.memberUids
@@ -141,9 +141,10 @@ service cloud.firestore {
           && request.resource.data.members.diff(resource.data.members).affectedKeys().hasOnly([request.auth.uid])
           && request.resource.data.members[request.auth.uid].role == resource.data.members[request.auth.uid].role
           // The license date drives the 6-month hold; only adults edit learner details. Instructors
-          // too: a parent decides who may supervise.
+          // too: a parent decides who may supervise. Vehicles: the family's cars are a parent's call
+          // (the app shows learners the garage read-only).
           && (resource.data.members[request.auth.uid].role == 'supervisor'
-              || !changed().hasAny(['learners', 'learnerName', 'learnerDob', 'permitDate', 'state', 'instructors']));
+              || !changed().hasAny(['learners', 'learnerName', 'learnerDob', 'permitDate', 'state', 'instructors', 'vehicles']));
       }
 
       // A member (not the owner) leaving: removes only themselves.
