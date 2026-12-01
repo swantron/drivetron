@@ -103,6 +103,13 @@ export default async function StatePage({ params }: Props) {
           </>
           )}
         </p>
+        {/* The form asks a parent to swear to totals they may not have kept; this is what the log is for */}
+        {s.certifiesTotals && s.formName && (
+          <p className="mt-3 text-lg text-gray-600 dark:text-gray-400">
+            On {s.formName}, a parent or guardian certifies {requirementText(s)}. Drivetron adds up the hours as you drive, so the numbers
+            you sign are the ones you logged.
+          </p>
+        )}
 
         {/* On a phone the button comes before the fact cards: five of them push it below the first screen */}
         <div className="flex flex-col">

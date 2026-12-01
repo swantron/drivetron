@@ -8,6 +8,14 @@ describe("state rules", () => {
     expect(STATES.some((s) => s.code === DEFAULT_STATE)).toBe(true);
   });
 
+  it("says a form certifies the totals only where it's a one-time certification", () => {
+    const totals = STATES.filter((s) => s.certifiesTotals).map((s) => s.code);
+    expect(totals.sort()).toEqual(["AL", "GA", "NJ", "PA"]);
+    for (const s of STATES.filter((s) => s.certifiesTotals)) {
+      expect([s.formName, s.certification, s.noHours, s.countLimit]).toEqual([expect.any(String), expect.anything(), undefined, undefined]);
+    }
+  });
+
   it("gives every state sane figures, sources and a verification date", () => {
     for (const s of STATES) {
       expect(s.code).toMatch(/^[A-Z]{2}$/);

@@ -61,6 +61,12 @@ export interface StateRules {
    */
   formName?: string;
   /**
+   * The form is a one-time certification of the totals (Pennsylvania's DL-180C), not a line per
+   * drive with details Drivetron doesn't keep (Texas, North Carolina, Ohio). The state page then says
+   * the totals the form asks a parent to certify are kept as they drive. Set it only after reading the form.
+   */
+  certifiesTotals?: boolean;
+  /**
    * The state requires no supervised hours (Arkansas, Hawaii): totalMinutes and nightMinutes are 0,
    * there's no certification, and the log is the family's own record of practice. Progress shows
    * what's been driven and the hold, never a target.
