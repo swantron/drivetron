@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { STATES, getStateBySlug, holdText, hoursText, requirementText, sourceLinks } from "@/states";
+import { STATES, countLimitText, getStateBySlug, holdText, hoursText, requirementText, sourceLinks } from "@/states";
 import type { StateRules } from "@/states/types";
 import { socialMeta } from "@/lib/site";
 import { PAYWALL_ON } from "@/lib/pricing";
@@ -65,6 +65,8 @@ export default async function StatePage({ params }: Props) {
   const facts = [
     { label: "Supervised hours", value: s.noHours ? "None required" : formatMinutes(s.totalMinutes) },
     ...(s.nightMinutes ? [{ label: "At night", value: formatMinutes(s.nightMinutes) }] : []),
+    // A daily or weekly cap (Texas, North Carolina) is what surprises a parent later, so it sits with the hours
+    ...(s.countLimit ? [{ label: "Most that counts", value: countLimitText(s)! }] : []),
     ...(s.weatherMinutes ? [{ label: "In bad weather", value: formatMinutes(s.weatherMinutes) }] : []),
     ...(s.challengingMinutes ? [{ label: "At night or in bad weather", value: formatMinutes(s.challengingMinutes) }] : []),
     ...(s.noPermit ? [] : [{ label: `Hold the ${s.permitName}`, value: holdText(s) }]),
