@@ -102,7 +102,9 @@ export default async function StatePage({ params }: Props) {
           )}
         </p>
 
-        <dl className={`mt-6 grid grid-cols-2 gap-3 ${facts.length === 4 ? "sm:grid-cols-4" : "sm:grid-cols-3"}`}>
+        {/* On a phone the button comes before the fact cards: five of them push it below the first screen */}
+        <div className="flex flex-col">
+        <dl className={`order-2 mt-6 grid grid-cols-2 gap-3 sm:order-none ${facts.length === 4 ? "sm:grid-cols-4" : "sm:grid-cols-3"}`}>
           {facts.map((f) => (
             <div key={f.label} className="rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
               <dt className="text-sm text-gray-600 first-letter:uppercase dark:text-gray-400">{f.label}</dt>
@@ -115,14 +117,17 @@ export default async function StatePage({ params }: Props) {
           ))}
         </dl>
 
-        {/* On a phone the green card's button is a couple of screens down; this one is in the first view */}
-        <Link
-          href={startHref(s.slug)}
-          className="mt-5 inline-block rounded-xl bg-emerald-700 px-5 py-3 font-semibold text-white shadow-sm active:bg-emerald-800"
-        >
-          {PAYWALL_ON ? `Start your ${s.name} log free` : `Start your free ${s.name} log`}
-        </Link>
-        <PriceLine className="mt-2" />
+        {/* The green card's button is a couple of screens down on a phone; this one is in the first view */}
+        <div className="order-1 sm:order-none">
+          <Link
+            href={startHref(s.slug)}
+            className="mt-5 inline-block rounded-xl bg-emerald-700 px-5 py-3 font-semibold text-white shadow-sm active:bg-emerald-800"
+          >
+            {PAYWALL_ON ? `Start your ${s.name} log free` : `Start your free ${s.name} log`}
+          </Link>
+          <PriceLine className="mt-2" />
+        </div>
+        </div>
 
         {/* Answer-first for people searching the next license's rules by name; the full steps are further down */}
         {next && (

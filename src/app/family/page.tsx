@@ -19,6 +19,7 @@ import {
   removeMember,
   removeInstructor,
   removeVehicle,
+  renameVehicle,
   rotateInviteCode,
   saveLearner,
   saveInstructor,
@@ -485,10 +486,24 @@ function LearnerForm({
 }
 
 function Vehicles({ familyId, canManage }: { familyId: string; canManage: boolean }) {
-  const { vehicles } = useFamily();
+  const { vehicles, allDrives } = useFamily();
   const { showToast } = useToast();
   const [name, setName] = useState("");
+  // The vehicle being renamed, and the name typed so far
+  const [editing, setEditing] = useState<{ id: string; name: string } | null>(null);
   const onError = (e: Error) => showToast(writeErrorMessage(e), "error");
+
+  const rename = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editing) return;
+    const next = editing.name.trim();
+    const current = vehicles.find((v) => v.id === editing.id);
+    if (next && current && next !== current.name) {
+      const driveIds = allDrives.filter((d) => d.vehicleId === editing.id).map((d) => d.id);
+      renameVehicle(familyId, editing.id, next, driveIds, onError);
+    }
+    setEditing(null);
+  };
 
   const add = (e: React.FormEvent) => {
     e.preventDefault();
@@ -506,13 +521,48 @@ function Vehicles({ familyId, canManage }: { familyId: string; canManage: boolea
         </p>
       ) : (
         <ul className="divide-y divide-gray-100 dark:divide-gray-800">
-          {vehicles.map((v) => (
-            <li key={v.id} className="flex items-center justify-between py-2">
-              <span className="font-medium">{v.name}</span>
-              {/* Past drives keep the vehicle's name, so removing one doesn't change the log */}
-              {canManage && <ConfirmRemove label={`Remove ${v.name}`} onConfirm={() => removeVehicle(familyId, v.id, onError)} />}
-            </li>
-          ))}
+          {vehicles.map((v) =>
+            editing?.id === v.id ? (
+              <li key={v.id} className="py-2">
+                <form onSubmit={rename} data-unsaved={editing.name.trim() !== v.name || undefined} className="space-y-2">
+                  <input
+                    aria-label={`New name for ${v.name}`}
+                    className={input}
+                    maxLength={80}
+                    autoFocus
+                    value={editing.name}
+                    onChange={(e) => setEditing({ id: v.id, name: e.target.value })}
+                  />
+                  <p className={muted}>Past drives in this car show the new name too.</p>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button type="button" className={secondaryBtn} onClick={() => setEditing(null)}>
+                      Cancel
+                    </button>
+                    <button className={primaryBtn} disabled={!editing.name.trim()}>
+                      Save
+                    </button>
+                  </div>
+                </form>
+              </li>
+            ) : (
+              <li key={v.id} className="flex items-center justify-between py-2">
+                <span className="font-medium">{v.name}</span>
+                {canManage && (
+                  <span className="flex shrink-0">
+                    <button
+                      aria-label={`Rename ${v.name}`}
+                      className="-my-2 px-3 py-3 text-sm text-emerald-700 dark:text-emerald-400"
+                      onClick={() => setEditing({ id: v.id, name: v.name })}
+                    >
+                      Rename
+                    </button>
+                    {/* Past drives keep the vehicle's name, so removing one doesn't change the log */}
+                    <ConfirmRemove label={`Remove ${v.name}`} onConfirm={() => removeVehicle(familyId, v.id, onError)} />
+                  </span>
+                )}
+              </li>
+            )
+          )}
         </ul>
       )}
       {canManage && (

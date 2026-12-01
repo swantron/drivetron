@@ -462,6 +462,20 @@ describe("drives: parent sign-off", () => {
   });
   const path = "families/f1/drives/teenDone";
 
+  it("lets a supervisor rename the car on a confirmed teen drive, in one batch with the garage", async () => {
+    await assertSucceeds(updateDoc(doc(db("coparent"), path), { signedOff: signOff(), updatedAt: 2 }));
+    const fs = db("parent");
+    const b = writeBatch(fs);
+    b.update(doc(fs, "families/f1"), { "vehicles.v1": { name: "Camry" } });
+    b.update(doc(fs, path), { vehicleName: "Camry", updatedAt: 3 });
+    await assertSucceeds(b.commit());
+    const after = (await getDoc(doc(fs, path))).data();
+    expect(after?.signedOff?.uid).toBe("coparent");
+    expect(after?.timesEdited ?? false).toBe(false);
+    // Renaming the garage entry stays a supervisor's job
+    await assertFails(updateDoc(doc(db("teen"), "families/f1"), { "vehicles.v1": { name: "Camary" } }));
+  });
+
   it("lets any supervising adult confirm a drive in their own name", async () => {
     await assertSucceeds(updateDoc(doc(db("coparent"), path), { signedOff: signOff(), updatedAt: 2 }));
     await assertSucceeds(updateDoc(doc(db("parent"), path), { signedOff: signOff("parent", "Parent", "PA"), updatedAt: 3 }));

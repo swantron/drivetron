@@ -53,7 +53,8 @@ export const pennsylvania: StateRules = {
       points: [
         "From age 16, after a physical examination, vision screening, and knowledge test.",
         "An experienced, licensed driver 21 or older rides along at all times.",
-        "Valid for one year, with extensions for teens who need more practice time.",
+        "Valid for one year, with extensions for teens who need more practice time. To extend or replace it, mail form DL-31 to PennDOT with the $6 fee; under 18, a parent or guardian signs it and it's notarized.",
+        "No road test within three years of the physical exam means starting over with a new permit application and knowledge test.",
         "No driving from 11 p.m. to 5 a.m., except for work or volunteer or charitable service, with documentation.",
         "Six points or a single violation of 26 mph or more over the limit suspends the permit for 90 days.",
       ],
@@ -78,6 +79,10 @@ export const pennsylvania: StateRules = {
   ],
   sources: [
     {
+      label: "PennDOT DL-31: Non-Commercial Learner's Permit Application to Add/Extend/Replace/Change/Correct",
+      url: "https://www.pa.gov/content/dam/copapwp-pagov/en/penndot/documents/public/dvspubsforms/bdl/bdl-form/dl-31.pdf",
+    },
+    {
       label: "PennDOT: Young Driver (Graduated Driver Licensing)",
       url: "https://www.pa.gov/agencies/penndot/traveling-in-pa/safety/traffic-safety-driver-topics/young-driver.html",
     },
@@ -94,5 +99,5 @@ export const pennsylvania: StateRules = {
       url: "https://www.pa.gov/content/dam/copapwp-pagov/en/penndot/documents/public/dvspubsforms/bdl/bdl-form/dl-180.pdf",
     },
   ],
-  verified: "2026-11-18",
+  verified: "2026-11-30",
 };

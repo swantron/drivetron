@@ -249,6 +249,22 @@ export function removeInstructor(familyId: string, id: string, onError?: (e: Err
   fireAndForget(updateFamily(familyId, { [`instructors.${id}`]: deleteField() }), onError);
 }
 
+/**
+ * Renames a vehicle in the garage and on the drives that used it (they keep a copy of the name for
+ * the printed log). The name isn't part of a sign-off, so confirmed drives stay confirmed.
+ */
+export function renameVehicle(familyId: string, id: string, name: string, driveIds: string[], onError?: (e: Error) => void) {
+  const db = getFirebaseDb();
+  const now = Date.now();
+  // A batch holds 500 writes; the first also carries the garage entry
+  for (let i = 0; i === 0 || i < driveIds.length; i += 450) {
+    const batch = writeBatch(db);
+    if (i === 0) batch.update(doc(db, "families", familyId), { [`vehicles.${id}`]: { name } });
+    for (const did of driveIds.slice(i, i + 450)) batch.update(doc(drivesCol(familyId), did), { vehicleName: name, updatedAt: now });
+    fireAndForget(batch.commit(), onError);
+  }
+}
+
 export function removeVehicle(familyId: string, id: string, onError?: (e: Error) => void) {
   fireAndForget(updateFamily(familyId, { [`vehicles.${id}`]: deleteField() }), onError);
 }
