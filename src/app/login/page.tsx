@@ -47,7 +47,7 @@ function Login() {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/icons/icon.svg" alt="" className="h-20 w-20" />
       <div>
-        <h1 className="text-3xl font-bold">{intent?.title ?? "Drivetron"}</h1>
+        <h1 className="text-3xl font-bold text-balance">{intent?.title ?? "Drivetron"}</h1>
         <p className="mt-2 text-gray-600 dark:text-gray-400">
           {intent?.detail ?? "Log your teen’s supervised driving hours, day and night, from any phone, shared with the whole family."}
         </p>

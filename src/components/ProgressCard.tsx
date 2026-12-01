@@ -175,6 +175,9 @@ export function ProgressCard() {
           <dd className="font-medium">
             {p.eligible
               ? "Now"
+              : readyDate && !holdPassed && readyDate === p.holdDate
+              ? // The hours finish first, so the hold sets the date; it's already shown just above
+                "On track for the earliest test date"
               : readyDate
               ? formatDate(readyDate)
               : p.driveCount < 2
