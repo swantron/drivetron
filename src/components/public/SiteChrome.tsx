@@ -91,7 +91,7 @@ export function SiteFooter() {
             </li>
           </ul>
           <p className="mt-3 text-xs">Not affiliated with any state government or motor vehicle agency.</p>
-          <p className="mt-1 text-xs">Drivetron is a product of {OPERATOR}, Montana.</p>
+          <p className="mt-1 text-xs">Made in Montana by {OPERATOR}.</p>
         </div>
       </div>
     </footer>
