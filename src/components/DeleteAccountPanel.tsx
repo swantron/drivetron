@@ -142,3 +142,12 @@ export function DeleteAccountPanel() {
     </div>
   );
 }
+
+/**
+ * Hides its children once the account is deleted (`?done=1`), where "Can't sign in?" no longer
+ * applies. The page passes the same children as the Suspense fallback, so the static HTML keeps them.
+ */
+export function HideWhenDeleted({ children }: { children: React.ReactNode }) {
+  const params = useSearchParams();
+  return params.get("done") === "1" ? null : <>{children}</>;
+}

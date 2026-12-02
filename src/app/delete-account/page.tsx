@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { CONTACT_EMAIL, socialMeta } from "@/lib/site";
 import { LegalPage } from "@/components/public/LegalPage";
-import { DeleteAccountPanel } from "@/components/DeleteAccountPanel";
+import { DeleteAccountPanel, HideWhenDeleted } from "@/components/DeleteAccountPanel";
 
 const title = "Delete your account — Drivetron";
 const description = "How to delete your Drivetron account and the data that goes with it.";
@@ -17,6 +17,16 @@ export const metadata: Metadata = {
 };
 
 const mail = <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>;
+
+const cantSignIn = (
+  <>
+    <h2>Can&apos;t sign in?</h2>
+    <p>
+      Email {mail} from the address you sign in with and ask us to delete your account. We&apos;ll do it within 30 days and
+      confirm by email.
+    </p>
+  </>
+);
 
 export default function DeleteAccountPage() {
   return (
@@ -46,11 +56,10 @@ export default function DeleteAccountPage() {
       <Suspense fallback={null}>
         <DeleteAccountPanel />
       </Suspense>
-      <h2>Can&apos;t sign in?</h2>
-      <p>
-        Email {mail} from the address you sign in with and ask us to delete your account. We&apos;ll do it within 30 days
-        and confirm by email.
-      </p>
+      {/* The fallback is the same section, so the static page (and crawlers) always have it */}
+      <Suspense fallback={cantSignIn}>
+        <HideWhenDeleted>{cantSignIn}</HideWhenDeleted>
+      </Suspense>
     </LegalPage>
   );
 }
