@@ -97,6 +97,14 @@ export default async function PrintableLogPage({ params }: Props) {
           <PrintButton className="mt-5 rounded-xl bg-emerald-700 px-5 py-3 font-semibold text-white shadow-sm active:bg-emerald-800">
             Print / Save as PDF
           </PrintButton>
+          {/* Most visitors print and leave; the full pitch is below the sheet, so name the alternative before it */}
+          <p className="mt-4 text-gray-700 dark:text-gray-300">
+            Rather not fill it in by hand?{" "}
+            <Link href={startHref(s.slug)} className="font-semibold text-emerald-700 underline dark:text-emerald-400">
+              Drivetron keeps this log on your phone
+            </Link>
+            , adds up the {s.noHours ? "hours" : "totals"}, and prints it filled in.
+          </p>
         </div>
 
         {/* The sheet: paper on screen too, whatever the theme */}
