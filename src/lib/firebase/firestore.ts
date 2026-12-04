@@ -121,7 +121,8 @@ export async function requestToJoin(user: User, code: string, me: Member): Promi
     role: me.role,
     code: normalized,
     createdAt: Date.now(),
-    email: user.email ?? null,
+    // Only a verified address (the rules check): the Play review account's isn't
+    email: user.emailVerified ? (user.email ?? null) : null,
   });
   setPendingFamilyId(familyId);
   return familyId;

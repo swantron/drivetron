@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { finishEmailSignIn, isEmailSignInLink, rememberedSignInEmail, sendEmailSignInLink } from "@/lib/firebase/auth";
+import { finishEmailSignIn, isEmailSignInLink, isReviewEmail, rememberedSignInEmail, sendEmailSignInLink, signInWithPassword } from "@/lib/firebase/auth";
 import { input, muted, secondaryBtn } from "@/components/ui/styles";
 
 type Phase =
@@ -18,6 +18,7 @@ function errorMessage(e: unknown): string {
   if (code === "auth/invalid-action-code" || code === "auth/expired-action-code")
     return "That sign-in link has expired or was already used. Send yourself a new one.";
   if (code === "auth/invalid-email") return "That doesn't look like an email address.";
+  if (code === "auth/invalid-credential" || code === "auth/wrong-password") return "That password isn't right.";
   if (code === "auth/too-many-requests") return "Too many tries. Wait a few minutes and try again.";
   if (code === "auth/network-request-failed") return "No connection. Check your signal and try again.";
   return "Something went wrong. Try again, or sign in with Google.";
@@ -37,7 +38,10 @@ export function EmailLinkSignIn({ continueUrl }: { continueUrl: string }) {
     arrival === null ? { kind: "form" } : arrival === "" ? { kind: "confirm" } : { kind: "finishing" }
   );
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [open, setOpen] = useState(arrival !== null);
+  // The Play review account signs in with a password (see REVIEW_EMAIL)
+  const review = isReviewEmail(email);
 
   const finish = async (addr: string) => {
     try {
@@ -62,6 +66,16 @@ export function EmailLinkSignIn({ continueUrl }: { continueUrl: string }) {
     if (phase.kind === "confirm") {
       setPhase({ kind: "finishing" });
       return finish(email);
+    }
+    if (review) {
+      setPhase({ kind: "finishing" });
+      try {
+        await signInWithPassword(email, password);
+        // The login page redirects once the auth state changes
+      } catch (err) {
+        setPhase({ kind: "error", message: errorMessage(err) });
+      }
+      return;
     }
     setPhase({ kind: "sending" });
     try {
@@ -112,11 +126,27 @@ export function EmailLinkSignIn({ continueUrl }: { continueUrl: string }) {
         value={email}
         onChange={(e) => setEmail(e.target.value)}
       />
+      {review && !confirming && (
+        <>
+          <label htmlFor="signin-password" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+            Password
+          </label>
+          <input
+            id="signin-password"
+            type="password"
+            required
+            autoComplete="current-password"
+            className={input}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        </>
+      )}
       <button className={secondaryBtn} disabled={phase.kind === "sending"}>
-        {confirming ? "Sign in" : phase.kind === "sending" ? "Sending…" : "Email me a sign-in link"}
+        {confirming || review ? "Sign in" : phase.kind === "sending" ? "Sending…" : "Email me a sign-in link"}
       </button>
       {phase.kind === "error" && <p className="text-sm text-red-600">{phase.message}</p>}
-      {!confirming && <p className={muted}>No password: we email you a link that signs you in.</p>}
+      {!confirming && !review && <p className={muted}>No password: we email you a link that signs you in.</p>}
     </form>
   );
 }

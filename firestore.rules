@@ -184,8 +184,11 @@ service cloud.firestore {
           && request.auth.uid == uid
           && !(uid in family(fid).memberUids)
           && request.resource.data.keys().hasOnly(['name', 'initials', 'role', 'code', 'createdAt', 'email'])
-          // The owner sees the Google account's address, not just a typed name
-          && request.resource.data.get('email', null) == request.auth.token.get('email', null)
+          // The owner sees the account's verified address, not just a typed name. Google and email-link
+          // sign-ins are verified; a password account (the Play review login) isn't, so it sends none,
+          // and nobody can sign up with someone else's address to show it here
+          && request.resource.data.get('email', null)
+             == (request.auth.token.get('email_verified', false) == true ? request.auth.token.get('email', null) : null)
           && request.resource.data.code == family(fid).inviteCode
           && validMember({
                'name': request.resource.data.name,

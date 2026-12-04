@@ -48,7 +48,7 @@ const live = (by: string) => ({ ...drive(by), startedAt: Date.now(), endedAt: nu
 const HOUR = 3_600_000;
 
 const db = (uid?: string) =>
-  uid ? env.authenticatedContext(uid, { email: `${uid}@example.com` }).firestore() : env.unauthenticatedContext().firestore();
+  uid ? env.authenticatedContext(uid, { email: `${uid}@example.com`, email_verified: true }).firestore() : env.unauthenticatedContext().firestore();
 
 beforeAll(async () => {
   env = await initializeTestEnvironment({
@@ -126,6 +126,14 @@ describe("joining (request + owner approval)", () => {
     const { email: _e, ...noEmail } = req();
     void _e;
     await assertFails(setDoc(doc(db("teen"), reqPath), noEmail));
+  });
+
+  it("shows no address for an unverified (password) account, and never a claimed one", async () => {
+    const unverified = env.authenticatedContext("teen", { email: "parent@example.com", email_verified: false }).firestore();
+    await assertFails(setDoc(doc(unverified, reqPath), { ...req(), email: "parent@example.com" }));
+    const { email: _e, ...noEmail } = req();
+    void _e;
+    await assertSucceeds(setDoc(doc(unverified, reqPath), { ...noEmail, email: null }));
   });
 
   it("rejects a request with the wrong code or for someone else", async () => {

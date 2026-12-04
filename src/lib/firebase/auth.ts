@@ -3,6 +3,7 @@ import {
   GoogleAuthProvider,
   isSignInWithEmailLink,
   sendSignInLinkToEmail,
+  signInWithEmailAndPassword,
   signInWithEmailLink,
   signInWithPopup,
   signOut as firebaseSignOut,
@@ -13,6 +14,22 @@ import { getFirebaseAuth, getFirebaseDb } from "./config";
 
 export async function signInWithGoogle() {
   return signInWithPopup(getFirebaseAuth(), new GoogleAuthProvider());
+}
+
+/**
+ * Google Play's reviewers can't make their own account or open an emailed link, so they get one
+ * password account, created by hand in the Firebase console, with a made-up family
+ * (`scripts/seed-review.mjs`). Typing this address in the email sign-in form asks for its password
+ * instead of sending a link; nobody else sees a password field.
+ */
+export const REVIEW_EMAIL = "review@drivetron.app";
+
+export function isReviewEmail(email: string): boolean {
+  return email.trim().toLowerCase() === REVIEW_EMAIL;
+}
+
+export async function signInWithPassword(email: string, password: string) {
+  return signInWithEmailAndPassword(getFirebaseAuth(), email.trim(), password);
 }
 
 export async function signOut() {

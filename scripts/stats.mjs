@@ -68,7 +68,8 @@ async function list(path, mask) {
   return out;
 }
 
-const families = await list("families", ["createdAt", "learners", "learnerName", "state"]);
+// The Play review account's made-up family (scripts/seed-review.mjs) isn't a customer
+const families = (await list("families", ["createdAt", "learners", "learnerName", "state"])).filter((d) => idOf(d) !== "playReview");
 const payments = await list("payments", ["amount", "currency", "livemode", "matched", "at", "familyId", "learnerId"]);
 
 const now = Date.now();

@@ -59,6 +59,16 @@ also bumps the version code and asks for a "versionName": give a version like `1
 name. Answer no if the project is already up to date. Most changes need no new Android release at all: the app is
 the website, so a web deploy updates it.
 
+## Play review sign-in
+
+Reviewers can't create accounts or open an emailed link, so they get one password account:
+`review@drivetron.app` (`REVIEW_EMAIL` in `src/lib/firebase/auth.ts`). Typing that address in "Sign in with
+email" shows a password field instead of sending a link. It needs Email/Password turned on in Firebase
+Authentication; the account is added by hand in the Firebase console (password in the password manager and in
+Play Console → App content → Sign in details). `npm run seed:review -- <uid>` writes its made-up family
+(`families/playReview`, unlocked, skipped by `npm run stats`); rerun it to reset the log. Password accounts
+aren't verified, so a join request from one carries no email (firestore.rules).
+
 ## Store listing (draft)
 
 - **App name:** Drivetron: Teen Driving Log
