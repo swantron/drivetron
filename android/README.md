@@ -21,7 +21,9 @@ or an iPhone, and the unlock applies on every phone, including this app.
 2. **Play Console organization account** ($25, identity and business verification).
 3. **Account deletion** (done): in the app via Family tab → "Delete my account", and on the web at
    https://drivetron.app/delete-account, which is the URL for Play Console's "Delete account URL" field.
-4. **Upload key.** Run it yourself so the passwords never leave your machine, and save the keystore
+4. **Upload key** (done 2026-12-03; SHA-256
+   `77:12:D7:C4:9B:91:D4:C6:40:F3:1D:35:DB:EE:3E:C7:44:EF:9A:62:32:C6:D4:44:16:95:01:FC:AB:6F:62:60`,
+   keystore and passwords in the password manager). Run it yourself so the passwords never leave your machine, and save the keystore
    and both passwords in your password manager. Losing it means asking Google to reset the upload key.
    ```sh
    cd android
@@ -51,7 +53,9 @@ or an iPhone, and the unlock applies on every phone, including this app.
 9. **Store listing, Data safety and content rating** (drafts below), then promote to production.
 
 Version bumps: raise `appVersionCode` (and `appVersionName`) in `twa-manifest.json`, then
-`npx @bubblewrap/cli update` and `build`. Most changes need no new Android release at all: the app is
+`npx @bubblewrap/cli update` and `build`. When `build` asks to regenerate the project, answering yes
+also bumps the version code and asks for a "versionName": give a version like `1.0.1`, not the app's
+name. Answer no if the project is already up to date. Most changes need no new Android release at all: the app is
 the website, so a web deploy updates it.
 
 ## Store listing (draft)
