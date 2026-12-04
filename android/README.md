@@ -16,8 +16,8 @@ or an iPhone, and the unlock applies on every phone, including this app.
 
 ## Before the first release (in order)
 
-1. **D-U-N-S number** for swantron (free, from Dun & Bradstreet; Play Console links to the request
-   form). Organization accounts skip the 12-tester closed test that new personal accounts need.
+1. **D-U-N-S number** (done: assigned 2026-12-03). Organization accounts skip the 12-tester closed
+   test that new personal accounts need.
 2. **Play Console organization account** ($25, identity and business verification).
 3. **Account deletion** (done): in the app via Family tab → "Delete my account", and on the web at
    https://drivetron.app/delete-account, which is the URL for Play Console's "Delete account URL" field.
@@ -77,7 +77,7 @@ the website, so a web deploy updates it.
   > • A printable log with totals and signature lines.
   > • Works offline and syncs when you're back in coverage.
   >
-  > Built around each state's own rules, for most U.S. states. Your first hours of
+  > Built around each state's own rules, for all 50 states and Washington, DC. Your first hours of
   > logging are free for each teen.
   >
   > Drivetron is not affiliated with any state government or motor vehicle agency. Confirm current
