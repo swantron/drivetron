@@ -1,0 +1,14 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.drivetron",
+      "sha256_cert_fingerprints": [
+        "7D:AC:0A:15:6E:37:F6:14:40:60:46:F5:2C:90:28:73:2F:5D:91:D5:F1:81:A2:BD:55:B7:59:03:20:DC:FC:C7",
+        "71:B0:37:E9:18:2B:38:92:9F:87:36:A3:8A:83:D0:69:36:E3:D4:C7:74:59:66:01:E7:2F:C3:25:FC:39:4F:D0",
+        "77:12:D7:C4:9B:91:D4:C6:40:F3:1D:35:DB:EE:3E:C7:44:EF:9A:62:32:C6:D4:44:16:95:01:FC:AB:6F:62:60"
+      ]
+    }
+  }
+]

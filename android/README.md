@@ -18,7 +18,8 @@ or an iPhone, and the unlock applies on every phone, including this app.
 
 1. **D-U-N-S number** (done: assigned 2026-12-03). Organization accounts skip the 12-tester closed
    test that new personal accounts need.
-2. **Play Console organization account** ($25, identity and business verification).
+2. **Play Console organization account** (done 2026-12-04: the existing swantron account was converted,
+   verified with the IRS CP575 EIN letter; the Montana assumed-name report was rejected as not an accepted document).
 3. **Account deletion** (done): in the app via Family tab → "Delete my account", and on the web at
    https://drivetron.app/delete-account, which is the URL for Play Console's "Delete account URL" field.
 4. **Upload key** (done 2026-12-03; SHA-256
@@ -35,7 +36,7 @@ or an iPhone, and the unlock applies on every phone, including this app.
    both; the SDK asks you to accept Google's license).
 6. **Build the bundle**: `npx @bubblewrap/cli build` in this folder → `app-release-bundle.aab`.
 7. **Create the app** in Play Console, turn on Play App Signing, upload the bundle to the internal
-   testing track.
+   testing track (done 2026-12-04: app id 4974063809977564179, versionCode 2 saved as a draft internal release).
 8. **Digital Asset Links**: copy the *app signing key* SHA-256 from Play Console → Test and release →
    App integrity, plus the upload key's, into `public/.well-known/assetlinks.json` (below), push, and
    check https://drivetron.app/.well-known/assetlinks.json. Without it the app shows a browser address
@@ -61,7 +62,7 @@ the website, so a web deploy updates it.
 ## Store listing (draft)
 
 - **App name:** Drivetron: Teen Driving Log
-- **Short description (80):** Shared supervised driving log for teen drivers. Day and night hours, every phone.
+- **Short description (80):** Shared supervised driving log for teen drivers. Day and night hours, any phone.
 - **Category:** Education (alternative: Auto & Vehicles). **Contact:** support@drivetron.app.
   **Privacy policy:** https://drivetron.app/privacy
 - **Full description:**
@@ -81,8 +82,7 @@ the website, so a web deploy updates it.
   > • A printable log with totals and signature lines.
   > • Works offline and syncs when you're back in coverage.
   >
-  > Built around each state's own rules, for all 50 states and Washington, DC. Your first hours of
-  > logging are free for each teen.
+  > Built around each state's own rules, for all 50 states and Washington, DC.
   >
   > Drivetron is not affiliated with any state government or motor vehicle agency. Confirm current
   > requirements with your state.
