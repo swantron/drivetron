@@ -6,7 +6,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useInstall } from "@/hooks/useInstall";
 import { useToast } from "@/components/ui/Toast";
 import { STATES, sourceLinks } from "@/states";
-import { CONTACT_EMAIL } from "@/lib/site";
+import { CONTACT_EMAIL, PLAY_LISTED, PLAY_URL } from "@/lib/site";
 import { usePlayApp } from "@/lib/platform";
 import { FREE_HOURS_TEXT, PAYWALL_ON, PRICE_LABEL } from "@/lib/pricing";
 import { card, muted, primaryBtn, secondaryBtn } from "@/components/ui/styles";
@@ -146,6 +146,15 @@ function InstallCard() {
               <li>Tap the <strong>Share</strong> button (square with an arrow).</li>
               <li>Choose <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li>
             </ol>
+          )}
+          {platform === "android" && PLAY_LISTED && (
+            <p className="text-sm">
+              Or get it from{" "}
+              <a href={PLAY_URL} className="font-medium text-emerald-700 underline dark:text-emerald-400">
+                Google Play
+              </a>
+              . It&apos;s the same app and the same log.
+            </p>
           )}
           {platform === "android" && !install && (
             <ol className="list-decimal space-y-1 pl-5 text-sm">

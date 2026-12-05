@@ -7,6 +7,7 @@ import { socialMeta } from "@/lib/site";
 import { PAYWALL_ON } from "@/lib/pricing";
 import { formatMinutes } from "@/utils/progress";
 import { PriceLine, SiteFooter, SiteHeader, startHref } from "@/components/public/SiteChrome";
+import { PlayLink } from "@/components/public/PlayLink";
 import { LicenseDateCalculator } from "@/components/public/LicenseDateCalculator";
 import { calcRules } from "@/utils/licenseDate";
 
@@ -137,6 +138,7 @@ export default async function StatePage({ params }: Props) {
             {PAYWALL_ON ? `Start your ${s.name} log free` : `Start your free ${s.name} log`}
           </Link>
           <PriceLine className="mt-2" />
+          <PlayLink className="mt-1" />
         </div>
         </div>
 

@@ -52,6 +52,9 @@ or an iPhone, and the unlock applies on every phone, including this app.
    }]
    ```
 9. **Store listing, Data safety and content rating** (drafts below), then promote to production.
+10. **Once Play approves it**, open the listing logged out to make sure it's public, then set
+    `PLAY_LISTED = true` in `src/lib/site.ts` and deploy. That shows "On Android? Get it on Google
+    Play" under the Start buttons on the home and state pages, and on the About page for Android phones.
 
 Version bumps: raise `appVersionCode` (and `appVersionName`) in `twa-manifest.json`, then
 `npx @bubblewrap/cli update` and `build`. When `build` asks to regenerate the project, answering yes
