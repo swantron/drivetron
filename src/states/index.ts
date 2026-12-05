@@ -52,7 +52,7 @@ import { hawaii } from "./hawaii";
 import type { StateRules } from "./types";
 
 export type { StateRules, Link } from "./types";
-export { holdText, upperFirst, hoursText, requirementText } from "./text";
+export { holdText, upperFirst, hoursText, requirementText, formTitle } from "./text";
 
 /** Every supported state. Adding one here adds its public page and makes it selectable. */
 export const STATES: StateRules[] = [montana, california, ohio, texas, pennsylvania, florida, georgia, northCarolina, illinois, newYork, michigan, virginia,

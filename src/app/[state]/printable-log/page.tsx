@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { STATES, countLimitText, getStateBySlug, holdText, nightRangeText, requirementText, upperFirst } from "@/states";
+import { STATES, countLimitText, formTitle, getStateBySlug, holdText, nightRangeText, requirementText, upperFirst } from "@/states";
 import type { StateRules } from "@/states";
 import { socialMeta } from "@/lib/site";
 import { PAYWALL_ON } from "@/lib/pricing";
@@ -33,12 +33,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // Name the state's form, unless it's a log of its own that this sheet doesn't match (Texas's
   // DES150N, North Carolina's DL-4A), so the title doesn't promise a stand-in for it
   const form = s.formName && (s.practiceLog || !/log/i.test(s.certification?.label ?? "")) ? ` for ${s.formName}` : "";
-  const title = s.noHours ? `Free printable ${s.name} practice driving log | Drivetron` : `Free printable ${s.name} driving log${form} (${requirementText(s)}) | Drivetron`;
+  // "log sheet" is how people search for it ("driving log sheet mn", "kentucky driver log sheet")
+  const title = s.noHours
+    ? `Free printable ${s.name} practice driving log sheet | Drivetron`
+    : `Free printable ${s.name} driving log sheet${form} (${requirementText(s)}) | Drivetron`;
   const description = s.noHours
-    ? `A free blank practice driving log for ${s.name} teen drivers: date, times, conditions, total and night time, supervisor initials and signatures. ${s.name} sets no hour requirement, so it's your own record.`
+    ? `A free blank practice driving log sheet for ${s.name} teen drivers: date, times, conditions, total and night time, supervisor initials and signatures. ${s.name} sets no hour requirement, so it's your own record.`
     : form
-    ? `A free blank driving log to fill in ${s.name}'s ${s.formName} from: date, times, conditions, total and night time, supervisor initials and signatures, with ${s.name}'s ${requirementText(s)} printed on the sheet.`
-    : `A free blank supervised driving log for ${s.name}: date, times, conditions, total and night time, supervisor initials and signatures, with ${s.name}'s ${requirementText(s)} printed on the sheet.`;
+    ? `A free blank driving log sheet to fill in ${s.name}'s ${formTitle(s)} from: date, times, conditions, total and night time, supervisor initials and signatures, with ${s.name}'s ${requirementText(s)} printed on the sheet.`
+    : `A free blank supervised driving log sheet for ${s.name}: date, times, conditions, total and night time, supervisor initials and signatures, with ${s.name}'s ${requirementText(s)} printed on the sheet.`;
   return { title, description, alternates: { canonical: path(s) }, ...socialMeta(title, description, path(s)), robots: { index: true, follow: true } };
 }
 
@@ -68,7 +71,7 @@ export default async function PrintableLogPage({ params }: Props) {
             </Link>{" "}
             › Printable log
           </nav>
-          <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Printable {s.name} driving log</h1>
+          <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Printable {s.name} driving log sheet</h1>
           <p className="mt-3 text-lg text-gray-600 dark:text-gray-400">
             A free blank log to print and keep in the glovebox.{" "}
             {s.noHours

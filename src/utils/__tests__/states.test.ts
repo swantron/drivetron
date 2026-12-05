@@ -1,4 +1,4 @@
-import { DEFAULT_STATE, STATES, countLimitText, holdDays, getState, getStateBySlug, holdText, nightRangeText } from "@/states";
+import { DEFAULT_STATE, STATES, countLimitText, formTitle, holdDays, getState, getStateBySlug, holdText, nightRangeText } from "@/states";
 import { computeProgress } from "@/utils/progress";
 
 describe("state rules", () => {
@@ -6,6 +6,18 @@ describe("state rules", () => {
     expect(new Set(STATES.map((s) => s.code)).size).toBe(STATES.length);
     expect(new Set(STATES.map((s) => s.slug)).size).toBe(STATES.length);
     expect(STATES.some((s) => s.code === DEFAULT_STATE)).toBe(true);
+  });
+
+  it("names a form the way people search for it: its name and number, or the number alone", () => {
+    expect(formTitle(getState("OH"))).toBe("Fifty-Hour Affidavit (BMV 5791)");
+    expect(formTitle(getState("PA"))).toBe("Parent or Guardian Certification Form (DL-180C)");
+    // Labels that don't name the form keep the number ("the driving log (Form DL-4A)")
+    expect(formTitle(getState("NC"))).toBe("form DL-4A");
+    expect(formTitle(getState("AL"))).toBe("form DL-31");
+    expect(formTitle(getState("MI"))).toBeUndefined();
+    // Every name it builds still carries the state's form number
+    for (const s of STATES.filter((x) => x.formName))
+      expect(formTitle(s)!.toLowerCase()).toContain(s.formName!.replace(/^form /i, "").toLowerCase());
   });
 
   it("says a form certifies the totals only where it's a one-time certification", () => {

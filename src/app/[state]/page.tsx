@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { STATES, countLimitText, getStateBySlug, holdText, hoursText, requirementText, sourceLinks } from "@/states";
+import { STATES, countLimitText, formTitle, getStateBySlug, holdText, hoursText, requirementText, sourceLinks } from "@/states";
 import type { StateRules } from "@/states/types";
 import { socialMeta } from "@/lib/site";
 import { PAYWALL_ON } from "@/lib/pricing";
@@ -37,17 +37,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
   const free = PAYWALL_ON ? ", free to start" : ", free";
   const next = nextLicenseStage(s);
-  // People search by form number ("dl 180c"), so the title names the form when the state has one;
-  // likewise the next license, when people search for its rules ("ri provisional license rules")
+  // People search by the form's number ("dl 180c") and by its name ("50 hour affidavit ohio"), so the
+  // title names both when the state has a form; likewise the next license, when people search for its
+  // rules ("ri provisional license rules")
+  const form = formTitle(s);
   const title = next
     ? `${s.name} ${s.nextLicense!.name} rules & supervised driving log: ${hours} | Drivetron`
-    : `${s.name} supervised driving log${s.formName ? ` & ${s.formName}` : ""}: ${hours} | Drivetron`;
+    : `${s.name} supervised driving log${form ? ` & ${form}` : ""}: ${hours} | Drivetron`;
   const need = `${s.name} teen drivers need ${hours}${s.noPermit ? "" : `, with the ${s.permitName} held at least ${holdText(s)}`}`;
   // Someone searching "dl 180c" wants the form, so the snippet leads with it
   const description = next
     ? `${s.name} ${next.title.toLowerCase()} rules: ${s.nextLicense!.summary} Plus the full rules, and a log the whole family can share${free}.`
-    : s.formName
-      ? `${s.name} ${s.formName}: what it asks for, and a log the whole family can share to fill it in from${free}. ${need}.`
+    : form
+      ? `${s.name} ${form}: what it asks for, and a log the whole family can share to fill it in from${free}. ${need}.`
       : `${need}. Here are the rules, and a log the whole family can share${free}.`;
   return {
     title,

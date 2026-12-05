@@ -28,3 +28,15 @@ export const hoursText = (minutes: number) => `${minutes / 60} hour${minutes ===
 export function requirementText(s: HoursFields): string {
   return `${hoursText(s.totalMinutes)}${s.nightMinutes ? `, ${hoursText(s.nightMinutes)} at night` : ""}${s.weatherMinutes ? `, ${hoursText(s.weatherMinutes)} in bad weather` : ""}${s.challengingMinutes ? `, ${hoursText(s.challengingMinutes)} at night or in bad weather` : ""}`;
 }
+
+/**
+ * The form as people name it, with its number: "Fifty-Hour Affidavit (BMV 5791)". Searchers use both
+ * ("50 hour affidavit ohio", "bmv 5791"), so titles carry both. Taken from the certification label when
+ * it names the form ("the Fifty-Hour Affidavit (BMV 5791)"); otherwise just `formName` ("form DL-31").
+ */
+export function formTitle(s: Pick<StateRules, "formName" | "certification">): string | undefined {
+  if (!s.formName) return undefined;
+  const m = /^the ([A-Z][^()]*?) \(([^)]+)\)/.exec(s.certification?.label ?? "");
+  const number = s.formName.replace(/^form /i, "").toLowerCase();
+  return m && m[2].toLowerCase().includes(number) ? `${m[1]} (${m[2]})` : s.formName;
+}
