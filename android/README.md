@@ -78,18 +78,20 @@ aren't verified, so a join request from one carries no email (firestore.rules).
 - **Short description (80):** Shared supervised driving log for teen drivers. Day and night hours, any phone.
 - **Category:** Education (alternative: Auto & Vehicles). **Contact:** support@drivetron.app.
   **Privacy policy:** https://drivetron.app/privacy
-- **Full description:**
+- **Full description** (paste as is; about 3,000 of the 4,000 characters). The first version was rejected on
+  2026-12-07 under the Misleading Claims policy ("Missing Source Link for Government Information"): Play wants the
+  official source for every state's rules in the description, and the not-a-government disclaimer up front. Keep both
+  when editing it, and add a state's agency here when adding a state. In the app, `OfficialSource` shows the same next
+  to the requirements (home and setup), and the Log tab lists every source.
 
-  > Drivetron is the supervised driving log the whole family shares. Parents and your teen each use
-  > their own phone, iPhone or Android, and see the same log.
+  > Drivetron is not a government app. It is not affiliated with, endorsed by, or approved by any state government or motor vehicle agency. It is an independent practice log; confirm current requirements with your state.
   >
-  > • One tap to start and stop a drive. The timer keeps running if the phone locks, and shows on
-  > every family phone.
-  > • Night hours counted for you, from sunset and sunrise where you drove, using your state's
-  > definition of night.
+  > Drivetron is the supervised driving log the whole family shares. Parents and your teen each use their own phone, iPhone or Android, and see the same log.
+  >
+  > • One tap to start and stop a drive. The timer keeps running if the phone locks, and shows on every family phone.
+  > • Night hours counted for you, from sunset and sunrise where you drove, using your state's definition of night.
   > • Progress toward your state's hours and permit hold, with a projected test-ready date.
-  > • Teens can time their own drives but can't type in past ones or stretch the times, and anything
-  > edited afterward is marked, so the hours are ones a parent can sign for.
+  > • Teens can time their own drives but can't type in past ones or stretch the times, and anything edited afterward is marked, so the hours are ones a parent can sign for.
   > • Drives your teen times on their own phone wait for your OK, and the log shows which you confirmed.
   > • Download the whole log as a spreadsheet any time.
   > • A printable log with totals and signature lines.
@@ -97,8 +99,58 @@ aren't verified, so a join request from one carries no email (firestore.rules).
   >
   > Built around each state's own rules, for all 50 states and Washington, DC.
   >
-  > Drivetron is not affiliated with any state government or motor vehicle agency. Confirm current
-  > requirements with your state.
+  > Official sources for the state requirements in the app (the app's Log tab links to each state's specific pages and forms):
+  > Alabama: https://alea.gov
+  > Alaska: https://akleg.gov
+  > Arizona: https://azdot.gov
+  > Arkansas: https://dfa.arkansas.gov
+  > California: https://dmv.ca.gov
+  > Colorado: https://dmv.colorado.gov
+  > Connecticut: https://portal.ct.gov/dmv
+  > Delaware: https://delcode.delaware.gov
+  > Florida: https://flhsmv.gov
+  > Georgia: https://dds.georgia.gov
+  > Hawaii: https://capitol.hawaii.gov
+  > Idaho: https://itd.idaho.gov
+  > Illinois: https://ilga.gov
+  > Indiana: https://in.gov/bmv
+  > Iowa: https://iowadot.gov
+  > Kansas: https://ksrevenue.gov
+  > Kentucky: https://legislature.ky.gov
+  > Louisiana: https://expresslane.dps.louisiana.gov
+  > Maine: https://legislature.maine.gov
+  > Maryland: https://mva.maryland.gov
+  > Massachusetts: https://mass.gov/rmv
+  > Michigan: https://michigan.gov/sos
+  > Minnesota: https://revisor.mn.gov
+  > Mississippi: https://www.driverservicebureau.dps.ms.gov
+  > Missouri: https://dor.mo.gov
+  > Montana: https://mvdmt.gov
+  > Nebraska: https://dmv.nebraska.gov
+  > Nevada: https://dmv.nv.gov
+  > New Hampshire: https://dmv.nh.gov
+  > New Jersey: https://nj.gov/mvc
+  > New Mexico: https://mvd.newmexico.gov
+  > New York: https://dmv.ny.gov
+  > North Carolina: https://ncdot.gov/dmv
+  > North Dakota: https://dot.nd.gov
+  > Ohio: https://bmv.ohio.gov
+  > Oklahoma: https://oklahoma.gov
+  > Oregon: https://oregon.gov/odot/dmv
+  > Pennsylvania: https://pa.gov/agencies/penndot
+  > Rhode Island: https://dmv.ri.gov
+  > South Carolina: https://dmv.sc.gov
+  > South Dakota: https://sdlegislature.gov
+  > Tennessee: https://tn.gov/safety
+  > Texas: https://dps.texas.gov
+  > Utah: https://le.utah.gov
+  > Vermont: https://legislature.vermont.gov
+  > Virginia: https://www.dmv.virginia.gov
+  > Washington: https://leg.wa.gov
+  > Washington, DC: https://dmv.dc.gov
+  > West Virginia: https://dmv.wv.gov
+  > Wisconsin: https://wisconsindot.gov
+  > Wyoming: https://dot.state.wy.us
 
 - **Graphics** (in `store-assets/`): icon 512×512 (`store_icon.png`), feature graphic 1024×500
   (`feature-graphic.png`), and six 1080×1920 phone screenshots (`phone-*.png`) taken on the emulator

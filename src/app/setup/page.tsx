@@ -18,6 +18,7 @@ import {
 } from "@/lib/firebase/firestore";
 import { formatMinutes, initialsOf } from "@/utils/progress";
 import { card, input, label, primaryBtn, muted } from "@/components/ui/styles";
+import { OfficialSource } from "@/components/OfficialSource";
 
 export default function SetupPage() {
   return (
@@ -149,6 +150,7 @@ function CreateForm() {
         {state && <p className={`${muted} mt-1`}>
           {rules.noHours ? `${rules.name} doesn't require a set number of supervised hours; Drivetron keeps a practice log and tracks the hold` : `${formatMinutes(rules.totalMinutes)} supervised`}{rules.nightMinutes ? `, ${formatMinutes(rules.nightMinutes)} at night` : ""}{rules.weatherMinutes ? `, ${formatMinutes(rules.weatherMinutes)} in bad weather` : ""}{rules.challengingMinutes ? `, ${formatMinutes(rules.challengingMinutes)} at night or in bad weather` : ""}{rules.noPermit ? ". No learner's permit is needed." : `, with the ${rules.permitName} held at least ${holdText(rules)}.`}
         </p>}
+        {state && <OfficialSource rules={rules} className="mt-1" />}
       </div>
       <div>
         <label className={label} htmlFor="me">Your name (supervising adult)</label>

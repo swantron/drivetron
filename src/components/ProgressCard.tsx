@@ -8,6 +8,7 @@ import { card, muted } from "@/components/ui/styles";
 import { countLimitText, holdText } from "@/states";
 import { FreeHoursNotice } from "@/components/UnlockCard";
 import { BAD_WEATHER } from "@/utils/practice";
+import { OfficialSource } from "@/components/OfficialSource";
 
 function Bar({ value, max, color }: { value: number; max: number; color: string }) {
   const pct = Math.min(100, (value / max) * 100);
@@ -198,6 +199,8 @@ export function ProgressCard() {
         </div>
         )}
       </dl>
+
+      <OfficialSource rules={rules} />
     </section>
   );
 }
