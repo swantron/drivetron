@@ -27,7 +27,7 @@ try {
 }
 
 const since = new Date(Date.now() - days * 86400000).toISOString();
-const filter = `logName="projects/${PROJECT}/logs/firebasehosting" AND timestamp>="${since}" AND httpRequest.requestMethod="GET"`;
+const filter = `logName="projects/${PROJECT}/logs/firebasehosting.googleapis.com%2Fwebrequests" AND timestamp>="${since}" AND httpRequest.requestMethod="GET"`;
 
 /** Every log entry's request since `since`, a page of 1000 at a time */
 async function requests() {
@@ -51,6 +51,8 @@ const ASSET = /^\/(_next|icons|\.well-known)\/|\.(js|css|png|jpe?g|svg|ico|webp|
 
 /** Crawlers worth naming, by user agent; anything else that says bot/crawler/spider is "other bots" */
 const BOTS = [
+  // Test requests sent while setting this up (2026-12-08), with a ChatGPT referrer; not real visits
+  ["setup test pings", /drivetron-log-check/],
   ["Googlebot", /Googlebot|Google-InspectionTool|GoogleOther/i],
   ["Bingbot", /bingbot|BingPreview/i],
   ["OpenAI (GPTBot, search, ChatGPT-User)", /GPTBot|OAI-SearchBot|ChatGPT-User/i],
