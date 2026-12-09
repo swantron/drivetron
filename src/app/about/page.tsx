@@ -251,7 +251,7 @@ function DataCard() {
         drive&apos;s starting location rounded to about 1 km (used only for sunset times).
       </p>
       <p>
-        Only people who joined your family log with its invite code can see it. There are no ads, analytics, or tracking, and
+        Only people who joined your family log with its invite code can see it. There are no ads and no analytics or tracking scripts, and
         the data isn&apos;t shared or sold.
       </p>
       <p className={muted}>

@@ -1,0 +1,140 @@
+/**
+ * Where drivetron.app's visits come from, from Firebase Hosting's request logs in Cloud Logging
+ * (linked 2026-12-08, drive-mt-services only; kept 30 days, as the privacy policy says).
+ *
+ *   npm run traffic            # last 7 days
+ *   npm run traffic -- 30      # last 30 days
+ *
+ * Counts page views (HTML pages, not assets), grouped by referring site and by crawler. Prints no IP
+ * addresses or anything else about a person: the privacy policy promises the logs are only counted.
+ * Uses your gcloud login, like `npm run stats`.
+ */
+import { execFileSync } from "node:child_process";
+
+const PROJECT = "mt-services-swantron";
+const days = Number(process.argv[2] ?? 7);
+if (!Number.isFinite(days) || days <= 0 || days > 30) {
+  console.error("Usage: npm run traffic -- [days, 1-30]");
+  process.exit(1);
+}
+
+let token;
+try {
+  token = execFileSync("gcloud", ["auth", "print-access-token"], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+} catch {
+  console.error("gcloud isn't signed in. Run: gcloud auth login");
+  process.exit(1);
+}
+
+const since = new Date(Date.now() - days * 86400000).toISOString();
+const filter = `logName="projects/${PROJECT}/logs/firebasehosting" AND timestamp>="${since}" AND httpRequest.requestMethod="GET"`;
+
+/** Every log entry's request since `since`, a page of 1000 at a time */
+async function requests() {
+  const out = [];
+  let pageToken;
+  do {
+    const res = await fetch("https://logging.googleapis.com/v2/entries:list", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ resourceNames: [`projects/${PROJECT}`], filter, pageSize: 1000, pageToken }),
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    for (const e of data.entries ?? []) if (e.httpRequest) out.push({ ...e.httpRequest, timestamp: e.timestamp });
+    pageToken = data.nextPageToken;
+  } while (pageToken);
+  return out;
+}
+
+const ASSET = /^\/(_next|icons|\.well-known)\/|\.(js|css|png|jpe?g|svg|ico|webp|woff2?|json|xml|txt|map|webmanifest)$|^\/(sw\.js|version\.json)$/;
+
+/** Crawlers worth naming, by user agent; anything else that says bot/crawler/spider is "other bots" */
+const BOTS = [
+  ["Googlebot", /Googlebot|Google-InspectionTool|GoogleOther/i],
+  ["Bingbot", /bingbot|BingPreview/i],
+  ["OpenAI (GPTBot, search, ChatGPT-User)", /GPTBot|OAI-SearchBot|ChatGPT-User/i],
+  ["Anthropic (ClaudeBot, Claude-User)", /ClaudeBot|Claude-User|Claude-SearchBot|anthropic/i],
+  ["Perplexity", /Perplexity/i],
+  ["Apple", /Applebot/i],
+  ["DuckDuckGo", /DuckDuckBot|DuckAssistBot/i],
+  ["other bots", /bot|crawl|spider|slurp|fetch|curl|python|headless/i],
+];
+
+/** Referring sites grouped into the sources we care about */
+const SOURCES = [
+  ["Google", /(^|\.)google\./],
+  ["Bing", /(^|\.)bing\.com$/],
+  ["ChatGPT", /(^|\.)(chatgpt\.com|openai\.com)$/],
+  ["Claude", /(^|\.)claude\.ai$/],
+  ["Perplexity", /(^|\.)perplexity\.ai$/],
+  ["Copilot", /(^|\.)copilot\.microsoft\.com$/],
+  ["DuckDuckGo", /(^|\.)duckduckgo\.com$/],
+  ["Yahoo", /(^|\.)yahoo\.com$/],
+  ["Play app", /^android-app:/],
+];
+
+function sourceOf(referer, url) {
+  // AI tools often add utm_source instead of (or as well as) a referrer
+  const utm = url.searchParams.get("utm_source");
+  if (utm) {
+    for (const [name, re] of SOURCES) if (re.test(utm)) return name;
+  }
+  if (url.searchParams.get("source") === "play") return "Play app";
+  if (!referer) return "direct / unknown";
+  let host;
+  try {
+    host = referer.startsWith("android-app:") ? referer : new URL(referer).hostname;
+  } catch {
+    return "direct / unknown";
+  }
+  if (host === "drivetron.app" || host === "www.drivetron.app") return "within the site";
+  for (const [name, re] of SOURCES) if (re.test(host)) return name;
+  return `other: ${host}`;
+}
+
+const tally = (map, key) => map.set(key, (map.get(key) ?? 0) + 1);
+const print = (title, map, limit = 15) => {
+  console.log(`\n${title}`);
+  const rows = [...map].sort((a, b) => b[1] - a[1]).slice(0, limit);
+  if (rows.length === 0) console.log("  (none)");
+  for (const [k, n] of rows) console.log(`  ${String(n).padStart(5)}  ${k}`);
+};
+
+const all = await requests();
+const sources = new Map();
+const bots = new Map();
+const pages = new Map();
+const aiPages = new Map();
+const days_ = new Map();
+let views = 0;
+
+for (const r of all) {
+  let url;
+  try {
+    url = new URL(r.requestUrl);
+  } catch {
+    continue;
+  }
+  if (ASSET.test(url.pathname) || Number(r.status) >= 400) continue;
+  const ua = r.userAgent ?? "";
+  const bot = BOTS.find(([, re]) => re.test(ua));
+  if (bot) {
+    tally(bots, bot[0]);
+    continue;
+  }
+  views++;
+  const source = sourceOf(r.referer, url);
+  tally(sources, source);
+  tally(pages, url.pathname);
+  tally(days_, r.timestamp.slice(0, 10));
+  if (["ChatGPT", "Claude", "Perplexity", "Copilot"].includes(source)) tally(aiPages, `${source}  ${url.pathname}`);
+}
+
+console.log(`Drivetron traffic, last ${days} day${days === 1 ? "" : "s"} (from ${since.slice(0, 16)} UTC)`);
+console.log(`page views by people: ${views}   (log entries read: ${all.length})`);
+print("Where visits came from", sources);
+print("AI assistants: pages they sent people to", aiPages);
+print("Top pages", pages);
+print("Page views per day (UTC)", new Map([...days_].sort()), 31);
+print("Crawler requests", bots);

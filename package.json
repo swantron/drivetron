@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "stats": "node --dns-result-order=ipv4first scripts/stats.mjs",
+    "traffic": "node --dns-result-order=ipv4first scripts/traffic.mjs",
     "indexnow": "node scripts/indexnow.mjs",
     "seed:review": "node --dns-result-order=ipv4first scripts/seed-review.mjs",
     "seed:qa": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/seed-qa.mjs",

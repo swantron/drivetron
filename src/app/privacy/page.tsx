@@ -22,7 +22,7 @@ export default function PrivacyPage() {
       <p>
         Drivetron is a supervised-driving log shared by a family: parents or other supervising adults, and the teen learning to
         drive. This page explains what it stores, why, who can see it, and how to get it deleted. The short version: it keeps
-        what a driving log needs, shows it only to your family, and has no ads, analytics, or tracking.
+        what a driving log needs, shows it only to your family, and has no ads and no analytics or tracking scripts.
       </p>
       <p>
         Drivetron is run by {OPERATOR}, a business based in Montana (&ldquo;we&rdquo; and &ldquo;us&rdquo; below), which is
@@ -73,8 +73,9 @@ export default function PrivacyPage() {
       <ul>
         <li>
           <strong>Google Firebase</strong> (Google Cloud) stores the log, runs sign-in (including sending email sign-in
-          links), hosts the site, and keeps standard server logs (such as IP addresses) for security and reliability. Data
-          is stored in the United States.
+          links), hosts the site, and keeps standard server logs of page requests (such as IP address, browser, and the site
+          that linked to the page) for 30 days. We use them for security and reliability, and to count how many visits
+          come from search engines and other sites, never to follow what a person does. Data is stored in the United States.
         </li>
         <li>
           <strong>Google reCAPTCHA</strong> checks that requests come from the real app rather than a bot. Google&apos;s{" "}
