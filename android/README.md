@@ -4,7 +4,20 @@ A Trusted Web Activity: a thin Android wrapper that opens https://drivetron.app 
 Chrome. All the app's code is the website; this project only holds the wrapper. Package
 `app.drivetron`, launch URL `/home?source=play`. Generated with Bubblewrap (`@bubblewrap/core`
 1.24.1) from `twa-manifest.json`; regenerate with Bubblewrap rather than editing the Gradle files
-by hand, except `targetSdkVersion`, which Play requires to be 36 for new apps (the template said 35).
+by hand, except `targetSdkVersion`, which Play requires to be 36 for new apps (the template said 35),
+and the `INTERNET` permission in `AndroidManifest.xml` (below). When `bubblewrap build` asks to
+regenerate the project, answer no, or both get lost.
+
+**Phones without Chrome.** Play rejected version code 2 on 2026-12-09 under Broken Functionality
+("Your app doesn't open or load"). It used `fallbackType: "customtabs"`, so on a phone with Chrome
+disabled or missing it showed "This app is unavailable because Chrome is blocked" and never opened
+(reproduced on an Android 15 emulator with `pm disable-user com.android.chrome`). Since version
+code 3 it uses `fallbackType: "webview"`: without a Trusted Web Activity browser, the app opens in
+Android System WebView instead. A WebView does its own networking, so the manifest needs `INTERNET`
+(without it, `net::ERR_CACHE_MISS`). Google blocks its sign-in inside WebViews (the popup left a blank
+screen), so the login page hides "Sign in with Google" there and opens the email form
+(`useAndroidWebView()` in `src/lib/platform.ts`). Test both paths before each release: with Chrome,
+then with Chrome disabled.
 
 ## How the Play app differs from the website
 

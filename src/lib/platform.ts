@@ -43,3 +43,19 @@ export function usePlayApp(): boolean {
     () => false
   );
 }
+
+/**
+ * True in an Android WebView, whose user agent carries "; wv)". The Play app opens in one when the
+ * phone has no browser that supports Trusted Web Activities (Chrome disabled or missing:
+ * fallbackType "webview" in android/). Google blocks its sign-in inside WebViews, and the popup
+ * leaves a blank screen, so the login page offers email sign-in only there.
+ */
+const inWebView = typeof navigator !== "undefined" && /; wv\)/.test(navigator.userAgent);
+
+export function useAndroidWebView(): boolean {
+  return useSyncExternalStore(
+    noop,
+    () => inWebView,
+    () => false
+  );
+}

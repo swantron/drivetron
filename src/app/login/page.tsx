@@ -8,7 +8,7 @@ import { LoginButton } from "@/components/auth/LoginButton";
 import { EmailLinkSignIn } from "@/components/auth/EmailLinkSignIn";
 import { muted } from "@/components/ui/styles";
 import { safeNext } from "@/utils/safeNext";
-import { usePlayApp } from "@/lib/platform";
+import { useAndroidWebView, usePlayApp } from "@/lib/platform";
 import { FREE_HOURS_TEXT, PAYWALL_ON, PRICE_LABEL } from "@/lib/pricing";
 import dynamic from "next/dynamic";
 
@@ -41,6 +41,7 @@ function Login() {
 
   const intent = useIntent(dest);
   const playApp = usePlayApp();
+  const webView = useAndroidWebView();
 
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center gap-6 px-6 text-center">
@@ -58,9 +59,13 @@ function Login() {
           </p>
         )}
       </div>
-      <LoginButton />
+      {/* Google blocks its sign-in in a WebView (the Play app on a phone without Chrome) */}
+      {!webView && <LoginButton />}
       {/* The link comes back here with the same `next`, so it lands where Google sign-in would */}
-      <EmailLinkSignIn continueUrl={typeof window === "undefined" ? "" : `${window.location.origin}/login?next=${encodeURIComponent(dest)}`} />
+      <EmailLinkSignIn
+        continueUrl={typeof window === "undefined" ? "" : `${window.location.origin}/login?next=${encodeURIComponent(dest)}`}
+        startOpen={webView}
+      />
       <QaSignIn />
       <p className={`${muted} max-w-xs`}>
         Built around each state&apos;s teen driver rules. Not affiliated with any state government or motor vehicle agency.{" "}

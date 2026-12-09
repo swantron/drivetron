@@ -28,7 +28,7 @@ function errorMessage(e: unknown): string {
  * Email-link sign-in: for parents and teens without a Google account (most often on iPhone).
  * `continueUrl` is where the link lands, which must be this /login page so it can finish the sign-in.
  */
-export function EmailLinkSignIn({ continueUrl }: { continueUrl: string }) {
+export function EmailLinkSignIn({ continueUrl, startOpen = false }: { continueUrl: string; startOpen?: boolean }) {
   // Arriving from the emailed link? Then the address it went to ("" when another device sent it).
   // The login page renders only on the client (it's behind useSearchParams), so reading window here is safe.
   const [arrival] = useState<string | null>(() =>
@@ -102,7 +102,7 @@ export function EmailLinkSignIn({ continueUrl }: { continueUrl: string }) {
     );
   }
 
-  if (!open) {
+  if (!open && !startOpen) {
     return (
       <button className="text-sm font-medium text-emerald-700 underline dark:text-emerald-400" onClick={() => setOpen(true)}>
         No Google account? Sign in with email
