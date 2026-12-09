@@ -5,6 +5,7 @@ import { useToast } from "@/components/ui/Toast";
 import { drivesCsv, exportFileName, logJson } from "@/utils/export";
 import { learnersOf } from "@/utils/learners";
 import { nowMs } from "@/utils/time";
+import { useAndroidWebView, WEBVIEW_FILES_NOTE } from "@/lib/platform";
 import { card, muted, secondaryBtn } from "@/components/ui/styles";
 
 /** Saves text as a file on this device. */
@@ -50,6 +51,7 @@ export function useExport() {
 /** Family tab: download everything in the log. */
 export function DataExport() {
   const exp = useExport();
+  const webView = useAndroidWebView();
   if (!exp) return null;
   return (
     <section className={`${card} space-y-3`}>
@@ -59,12 +61,18 @@ export function DataExport() {
           Download the log to keep your own copy or move it elsewhere. Every learner&apos;s drives are included.
         </p>
       </div>
-      <button className={secondaryBtn} onClick={exp.csv}>
-        Download drives (spreadsheet)
-      </button>
-      <button className={secondaryBtn} onClick={exp.json}>
-        Download everything (JSON)
-      </button>
+      {webView ? (
+        <p className={muted}>{WEBVIEW_FILES_NOTE}</p>
+      ) : (
+        <>
+          <button className={secondaryBtn} onClick={exp.csv}>
+            Download drives (spreadsheet)
+          </button>
+          <button className={secondaryBtn} onClick={exp.json}>
+            Download everything (JSON)
+          </button>
+        </>
+      )}
     </section>
   );
 }

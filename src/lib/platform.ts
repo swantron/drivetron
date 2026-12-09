@@ -52,6 +52,13 @@ export function usePlayApp(): boolean {
  */
 const inWebView = typeof navigator !== "undefined" && /; wv\)/.test(navigator.userAgent);
 
+/**
+ * A WebView can't print (window.print() does nothing) or save a download, so the Log and Family
+ * tabs show this instead of their Print and Download buttons there.
+ */
+export const WEBVIEW_FILES_NOTE =
+  "Printing and downloads need Chrome, and it isn't available on this phone. To print the log or save a copy, sign in at drivetron.app on a computer or another phone.";
+
 export function useAndroidWebView(): boolean {
   return useSyncExternalStore(
     noop,

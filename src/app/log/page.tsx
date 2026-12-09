@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Fragment } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useExport } from "@/components/DataExport";
+import { useAndroidWebView, WEBVIEW_FILES_NOTE } from "@/lib/platform";
 import { confirmationOf, needsConfirming } from "@/utils/signoff";
 import { useFamily } from "@/components/FamilyProvider";
 import { computeProgress, formatDate, formatMinutes, parseLocalDate } from "@/utils/progress";
@@ -30,6 +31,7 @@ export default function LogPage() {
 function PrintableLog() {
   const { learner, drives, rules, isSupervisor } = useFamily();
   const exp = useExport();
+  const webView = useAndroidWebView();
   if (!learner) return null;
   const done = drives.filter((d) => d.endedAt !== null).sort((a, b) => a.startedAt - b.startedAt);
   const unconfirmed = done.filter(needsConfirming).length;
@@ -82,13 +84,19 @@ function PrintableLog() {
             )}
           </p>
         )}
-        <button className={primaryBtn} onClick={() => window.print()}>
-          Print / Save as PDF
-        </button>
-        {exp && (
-          <button className={secondaryBtn} onClick={exp.csv}>
-            Download as a spreadsheet
-          </button>
+        {webView ? (
+          <p className={muted}>{WEBVIEW_FILES_NOTE}</p>
+        ) : (
+          <>
+            <button className={primaryBtn} onClick={() => window.print()}>
+              Print / Save as PDF
+            </button>
+            {exp && (
+              <button className={secondaryBtn} onClick={exp.csv}>
+                Download as a spreadsheet
+              </button>
+            )}
+          </>
         )}
       </div>
 
