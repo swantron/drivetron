@@ -39,6 +39,11 @@ export interface StateRules {
    * Sunday-to-Saturday week (North Carolina: 10 hours a week); unset = no limit
    */
   countLimit?: { minutes: number; per: "day" | "week" };
+  /**
+   * Time with a driving instructor doesn't count toward the hours (Illinois: the Secretary of State's
+   * 50-hour log says they're "in addition to" it). Instructor drives stay in the log but not the totals.
+   */
+  instructorTimeExcluded?: boolean;
   /** Bad-weather minutes required, counted from drives tagged with bad weather (Pennsylvania: 5 hours); unset = none */
   weatherMinutes?: number;
   /**

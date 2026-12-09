@@ -1,6 +1,7 @@
 import type { Drive } from "@/types";
 import { getState, type StateRules } from "@/states";
 import { isBadWeather } from "@/utils/practice";
+import { isInstructor } from "@/utils/instructors";
 import { addMonths, parseLocalDate } from "@/utils/dates";
 
 export { addMonths, formatDate, parseLocalDate } from "@/utils/dates";
@@ -60,6 +61,8 @@ export interface Progress {
   nightMinutes: number;
   /** Driving logged beyond the state's daily or weekly limit, which doesn't count (0 without one) */
   overLimitMinutes: number;
+  /** Driving with an instructor, which the state doesn't count (Illinois; else 0) */
+  instructorMinutes: number;
   totalRemaining: number;
   nightRemaining: number;
   /** Minutes on drives tagged with bad weather, for states that require some (else 0) */
@@ -131,8 +134,12 @@ export function computeProgress(
   const REQUIRED_TOTAL_MINUTES = rules.totalMinutes;
   const REQUIRED_NIGHT_MINUTES = rules.nightMinutes;
   const done = drives.filter((d) => d.endedAt !== null);
-  const loggedMinutes = done.reduce((s, d) => s + d.dayMinutes + d.nightMinutes, 0);
-  const counted = countedMinutes(done, rules.countLimit);
+  // Instructor drives stay in the log, but some states don't count them toward the hours
+  const countable = rules.instructorTimeExcluded ? done.filter((d) => !isInstructor(d)) : done;
+  const length = (list: Drive[]) => list.reduce((s, d) => s + d.dayMinutes + d.nightMinutes, 0);
+  const loggedMinutes = length(countable);
+  const instructorMinutes = length(done) - loggedMinutes;
+  const counted = countedMinutes(countable, rules.countLimit);
   const { totalMinutes, nightMinutes } = counted;
   const weatherMinutes = rules.weatherMinutes ? counted.weatherMinutes : 0;
   const totalRemaining = Math.max(0, REQUIRED_TOTAL_MINUTES - totalMinutes);
@@ -183,6 +190,7 @@ export function computeProgress(
     totalMinutes,
     nightMinutes,
     overLimitMinutes: loggedMinutes - totalMinutes,
+    instructorMinutes,
     totalRemaining,
     nightRemaining,
     weatherMinutes,
@@ -223,14 +231,22 @@ export function initialsOf(name: string): string {
 
 /**
  * With a daily or weekly limit (Texas, North Carolina), how many of each drive's minutes count.
- * Each day's or week's allowance goes to its drives in the order they were driven. Drives with no
- * limit, or under it, aren't in the map.
+ * Each day's or week's allowance goes to its drives in the order they were driven. Instructor drives
+ * count 0 where the state excludes them (Illinois). Drives that count in full aren't in the map.
  */
-export function countedPerDrive(done: Drive[], limit?: StateRules["countLimit"]): Map<string, number> {
+export function countedPerDrive(
+  done: Drive[],
+  rules: Pick<StateRules, "countLimit" | "instructorTimeExcluded">
+): Map<string, number> {
   const out = new Map<string, number>();
+  const finished = done.filter((x) => x.endedAt !== null);
+  // Where instructor time doesn't count (Illinois), none of those drives' minutes do
+  const instructorExcluded = (d: Drive) => !!rules.instructorTimeExcluded && isInstructor(d);
+  for (const d of finished) if (instructorExcluded(d)) out.set(d.id, 0);
+  const limit = rules.countLimit;
   if (!limit) return out;
   const used = new Map<string, number>();
-  for (const d of [...done].filter((x) => x.endedAt !== null).sort((a, b) => a.startedAt - b.startedAt)) {
+  for (const d of finished.filter((x) => !instructorExcluded(x)).sort((a, b) => a.startedAt - b.startedAt)) {
     const s = new Date(d.startedAt);
     if (limit.per === "week") s.setDate(s.getDate() - s.getDay());
     const key = `${s.getFullYear()}-${s.getMonth()}-${s.getDate()}`;

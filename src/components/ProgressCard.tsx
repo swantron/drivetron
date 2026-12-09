@@ -119,6 +119,13 @@ export function ProgressCard() {
         </div>
       ) : null}
 
+      {p.instructorMinutes > 0 && (
+        <p className={muted}>
+          {rules.name} doesn&apos;t count time with a driving instructor, so {formatMinutes(p.instructorMinutes)} of
+          instructor drives isn&apos;t in these totals.
+        </p>
+      )}
+
       {p.overLimitMinutes > 0 && (
         <p className={muted}>
           {rules.name} counts practice up to {countLimitText(rules)}, so {formatMinutes(p.overLimitMinutes)} of driving

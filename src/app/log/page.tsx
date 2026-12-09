@@ -193,10 +193,14 @@ function PrintableLog() {
               <td className="whitespace-nowrap py-1 pr-2 text-right tabular-nums">{formatMinutes(loggedNight)}</td>
               <td />
             </tr>
-            {p.overLimitMinutes > 0 && (
+            {(p.overLimitMinutes > 0 || p.instructorMinutes > 0) && (
               <tr className="font-bold">
                 <td className="py-1 pr-2" colSpan={2}>
-                  COUNTS TOWARD THE {rules.totalMinutes / 60} HOURS (up to {countLimitText(rules)})
+                  COUNTS TOWARD THE {rules.totalMinutes / 60} HOURS (
+                  {[p.overLimitMinutes > 0 && `up to ${countLimitText(rules)}`, p.instructorMinutes > 0 && "not counting instructor drives"]
+                    .filter(Boolean)
+                    .join("; ")}
+                  )
                 </td>
                 <td className="whitespace-nowrap py-1 pr-2 text-right tabular-nums">{formatMinutes(p.totalMinutes)}</td>
                 <td className="whitespace-nowrap py-1 pr-2 text-right tabular-nums">{formatMinutes(p.nightMinutes)}</td>

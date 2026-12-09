@@ -229,10 +229,32 @@ describe("countedPerDrive", () => {
     ({ id, startedAt, endedAt: startedAt + minutes * 60000, dayMinutes: minutes, nightMinutes: 0, conditions: [], skills: [] }) as never;
   it("gives each day's allowance to drives in order", () => {
     const day = new Date(2026, 5, 1, 9).getTime();
-    const m = countedPerDrive([dr("b", day + 3 * 3600000, 60), dr("a", day, 90), dr("c", day + 86400000, 60)], { minutes: 120, per: "day" });
+    const m = countedPerDrive([dr("b", day + 3 * 3600000, 60), dr("a", day, 90), dr("c", day + 86400000, 60)], { countLimit: { minutes: 120, per: "day" } });
     expect([...m]).toEqual([["b", 30]]);
   });
   it("is empty without a limit", () => {
-    expect(countedPerDrive([dr("a", 0, 300)]).size).toBe(0);
+    expect(countedPerDrive([dr("a", 0, 300)], {}).size).toBe(0);
+  });
+});
+
+describe("instructor time (Illinois)", () => {
+  const instructor = { supervisorUid: "instructor", supervisorName: "Pat Lee", supervisorInitials: "PL" };
+  const drives = [drive(new Date(2026, 10, 2, 9), 60, 0), drive(new Date(2026, 10, 3, 18), 30, 30, instructor)];
+
+  it("leaves instructor drives out of Illinois's totals", () => {
+    const p = computeProgress(drives, "2026-01-01", new Date(2026, 10, 4), getState("IL"));
+    expect([p.totalMinutes, p.nightMinutes, p.instructorMinutes, p.overLimitMinutes]).toEqual([60, 0, 60, 0]);
+  });
+  it("counts them where the state doesn't exclude them", () => {
+    const p = computeProgress(drives, "2026-01-01", new Date(2026, 10, 4), getState("MT"));
+    expect([p.totalMinutes, p.nightMinutes, p.instructorMinutes]).toEqual([120, 30, 0]);
+  });
+  it("marks each instructor drive as counting 0, even alongside a daily limit", () => {
+    const [own, taught] = drives;
+    expect([...countedPerDrive(drives, { instructorTimeExcluded: true })]).toEqual([[taught.id, 0]]);
+    expect(countedPerDrive(drives, {}).size).toBe(0);
+    const sameDay = drive(new Date(2026, 10, 2, 8), 120, 0, instructor);
+    // The instructor drive doesn't use up the day's 2 hours
+    expect([...countedPerDrive([own, sameDay], { instructorTimeExcluded: true, countLimit: { minutes: 120, per: "day" } })]).toEqual([[sameDay.id, 0]]);
   });
 });

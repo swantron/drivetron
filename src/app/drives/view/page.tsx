@@ -10,7 +10,7 @@ import { ConfirmationNote } from "@/components/ConfirmDrives";
 import { countLimitText } from "@/states";
 import { countedPerDrive, formatMinutes } from "@/utils/progress";
 import { driveLearnerId } from "@/utils/learners";
-import { supervisorLabel } from "@/utils/instructors";
+import { isInstructor, supervisorLabel } from "@/utils/instructors";
 import { card, muted, primaryBtn, secondaryBtn } from "@/components/ui/styles";
 import type { Drive } from "@/types";
 
@@ -72,7 +72,7 @@ function DriveView({ drive }: { drive: Drive }) {
   const ownDrive = drive.createdBy === user?.uid;
   const canEdit = isSupervisor || ownDrive;
   const total = drive.dayMinutes + drive.nightMinutes;
-  const counted = countedPerDrive(drives, rules.countLimit).get(drive.id);
+  const counted = countedPerDrive(drives, rules).get(drive.id);
   const learnerName = learners.length > 1 ? learners.find((l) => l.id === driveLearnerId(drive))?.name : undefined;
   const vehicleRemoved = !!drive.vehicleId && !vehicles.some((v) => v.id === drive.vehicleId);
   const endsNextDay = new Date(drive.endedAt).toDateString() !== start.toDateString();
@@ -109,7 +109,9 @@ function DriveView({ drive }: { drive: Drive }) {
         </div>
         {counted !== undefined && (
           <p className="text-sm text-amber-700 dark:text-amber-400">
-            {formatMinutes(counted)} of it counts: {rules.name} counts up to {countLimitText(rules)}.
+            {rules.instructorTimeExcluded && isInstructor(drive)
+              ? `This doesn't count toward the ${rules.totalMinutes / 60} hours: ${rules.name} counts them on top of time with an instructor.`
+              : `${formatMinutes(counted)} of it counts: ${rules.name} counts up to ${countLimitText(rules)}.`}
           </p>
         )}
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">

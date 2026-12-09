@@ -108,6 +108,12 @@ export const QA_FAMILIES: QaFamily[] = [
     people: trio("hi", "Hawaii", "Hope", "Hank", "Hana"),
   },
   {
+    id: "qa-il",
+    state: "IL",
+    checks: "Three 2-hour drives with an instructor (Pat Lee) that Illinois doesn't count: the Home note, the Drives summary, \"Doesn't count\" on those rows and the drive page, and the printed log's \"counts toward\" row.",
+    people: trio("il", "Illinois", "Ivy", "Ian", "Iris"),
+  },
+  {
     id: "qa-ms",
     state: "MS",
     checks: "50 hours and a 12-month hold, no night requirement: the Road Test Waiver affidavit link.",

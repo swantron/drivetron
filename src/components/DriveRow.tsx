@@ -3,6 +3,7 @@ import type { Drive } from "@/types";
 import { countedPerDrive, formatMinutes } from "@/utils/progress";
 import { countLimitText } from "@/states";
 import { logInitials } from "@/utils/members";
+import { isInstructor } from "@/utils/instructors";
 import { needsConfirming } from "@/utils/signoff";
 import { useFamily } from "@/components/FamilyProvider";
 
@@ -15,7 +16,8 @@ export function DriveRow({ drive }: { drive: Drive }) {
   // The same initials the printed log uses, so two parents named Montana read apart
   // (The React compiler memoizes these per render inputs.)
   const initials = logInitials(drives.filter((d) => d.endedAt !== null)).label(drive) || drive.supervisorInitials;
-  const counted = countedPerDrive(drives, rules.countLimit).get(drive.id);
+  const counted = countedPerDrive(drives, rules).get(drive.id);
+  const instructorExcluded = !!rules.instructorTimeExcluded && isInstructor(drive);
   const showVehicle = !!drive.vehicleName && vehicles.length > 1;
   return (
     <li>
@@ -39,8 +41,11 @@ export function DriveRow({ drive }: { drive: Drive }) {
           <p className="font-semibold">{formatMinutes(drive.dayMinutes + drive.nightMinutes)}</p>
           {drive.nightMinutes > 0 && <p className="text-xs text-indigo-600 dark:text-indigo-400">🌙 {formatMinutes(drive.nightMinutes)}</p>}
           {counted !== undefined && (
-            <p className="text-xs text-amber-700 dark:text-amber-400" title={`Only ${countLimitText(rules)} counts`}>
-              {formatMinutes(counted)} counts
+            <p
+              className="text-xs text-amber-700 dark:text-amber-400"
+              title={instructorExcluded ? `${rules.name} doesn't count time with an instructor` : `Only ${countLimitText(rules)} counts`}
+            >
+              {instructorExcluded ? "Doesn't count" : `${formatMinutes(counted)} counts`}
             </p>
           )}
         </div>

@@ -26,6 +26,8 @@ export const illinois: StateRules = {
   // The Vehicle Code doesn't say when "night" starts for the 10 hours.
   nightDefinition: null,
   nightOffsetMinutes: 0,
+  // DSD X 152: "the 50 hours are in addition to any time spent behind-the-wheel with a driving instructor"
+  instructorTimeExcluded: true,
   practiceNote: "Illinois asks the parent to certify the teen is prepared to drive safely, so mix in highway, city, and bad-weather driving.",
   certification: {
     label: "the parent's 50-hour certification (625 ILCS 5/6-107)",
@@ -42,7 +44,7 @@ export const illinois: StateRules = {
     steps: [
       "Illinois doesn't ask for a log. A parent, legal guardian, or responsible adult certifies that the teen has had at least 50 hours of practice, 10 at night, and is ready to drive safely.",
       "The Secretary of State publishes an optional 50-hour practice log (DSD X 152). Drivetron's printed log has the same columns: date, conditions, day and night time, and the supervisor's initials.",
-      "The 50 hours are in addition to any time behind the wheel with a driving instructor, so don't count instructor drives toward them.",
+      "The 50 hours are in addition to any time behind the wheel with a driving instructor. Drivetron keeps instructor drives in the log but leaves them out of the totals.",
       "Keep Drivetron's printed log as the record behind that certification.",
     ],
   },

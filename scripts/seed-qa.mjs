@@ -227,6 +227,13 @@ const PLANS = {
     d(50, 21.5, 45, { tags: ["Clear", "Highway"] });
     return { permitDate: ymd(daysAgo(200)) };
   },
+  "qa-il": (d) => {
+    for (let i = 0; i < 12; i++) d(150 - i * 10, 10, 90, { tags: ["Clear", i % 2 ? "Highway" : "Residential"] });
+    d(60, 21.5, 60, { tags: ["Clear", "Highway"] });
+    // Driver's ed: Illinois counts the 50 hours on top of these
+    for (let i = 0; i < 3; i++) d(90 - i * 7, 15, 120, { tags: ["Clear", "City traffic"], instructor: "Pat Lee", notes: i === 0 ? "Driver's ed: doesn't count in Illinois." : "" });
+    return { permitDate: ymd(daysAgo(170)) };
+  },
   "qa-ms": (d) => {
     for (let i = 0; i < 20; i++) d(300 - i * 14, 10, 90, { tags: ["Clear", i % 2 ? "Highway" : "Residential"] });
     return { permitDate: ymd(daysAgo(320)) };
@@ -252,12 +259,13 @@ for (const fam of QA_FAMILIES) {
 
   const drives = [];
   let turn = 0;
-  const d = (ago, hour, minutes, { by, tags = [], notes = "", learner = "primary" } = {}) => {
+  const d = (ago, hour, minutes, { by, tags = [], notes = "", learner = "primary", instructor } = {}) => {
     const day = daysAgo(ago);
     const start = at(day, 0) + Math.round(hour * 60) * 60000;
     const end = start + minutes * 60000;
     // Parents take turns; a teen-timed drive names a parent as supervisor but is created by the teen.
-    const sup = turn++ % 2 ? parent2 : parent;
+    // An instructor drive names the instructor (not a family member); a parent logged it
+    const sup = instructor ? { uid: "instructor", name: instructor } : turn++ % 2 ? parent2 : parent;
     drives.push({
       learnerId: learner,
       vehicleId: "v1",
@@ -274,7 +282,7 @@ for (const fam of QA_FAMILIES) {
       lat,
       lng,
       manual: false,
-      createdBy: by === "teen" ? teen.uid : sup.uid,
+      createdBy: by === "teen" ? teen.uid : instructor ? parent.uid : sup.uid,
       updatedAt: end,
       syncedAt: new Date(start + 3000),
     });
