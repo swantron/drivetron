@@ -47,12 +47,13 @@ async function requests() {
   return out;
 }
 
-const ASSET = /^\/(_next|icons|\.well-known)\/|\.(js|css|png|jpe?g|svg|ico|webp|woff2?|json|xml|txt|map|webmanifest)$|^\/(sw\.js|version\.json)$/;
+const ASSET = /^\/(_next|icons|\.well-known|__)\/|\.(js|css|png|jpe?g|svg|ico|webp|woff2?|json|xml|txt|map|webmanifest)$|^\/(sw\.js|version\.json)$/;
 
 /** Crawlers worth naming, by user agent; anything else that says bot/crawler/spider is "other bots" */
 const BOTS = [
-  // Test requests sent while setting this up (2026-12-08), with a ChatGPT referrer; not real visits
-  ["setup test pings", /drivetron-log-check/],
+  // Our own traffic: the setup test pings (2026-12-08, with a ChatGPT referrer), hometron's uptime
+  // check, and the Android emulator used to test the Play app (sdk_gphone)
+  ["our own checks and tests", /drivetron-log-check|hometron-fleet-check|sdk_gphone/],
   ["Googlebot", /Googlebot|Google-InspectionTool|GoogleOther/i],
   ["Bingbot", /bingbot|BingPreview/i],
   ["OpenAI (GPTBot, search, ChatGPT-User)", /GPTBot|OAI-SearchBot|ChatGPT-User/i],
@@ -60,7 +61,9 @@ const BOTS = [
   ["Perplexity", /Perplexity/i],
   ["Apple", /Applebot/i],
   ["DuckDuckGo", /DuckDuckBot|DuckAssistBot/i],
-  ["other bots", /bot|crawl|spider|slurp|fetch|curl|python|headless/i],
+  // Monitors and scanners, a bare "Google" agent (fetches pages' .txt payloads), and Chrome before
+  // version 100 (2022): scrapers pose as old Chrome, people's browsers update themselves
+  ["other bots", /bot|crawl|spider|slurp|fetch|curl|python|headless|monitor|scanner|sitewatch|^Google$|Chrome\/[1-9]\d\./i],
 ];
 
 /** Referring sites grouped into the sources we care about */
@@ -110,6 +113,7 @@ const pages = new Map();
 const aiPages = new Map();
 const days_ = new Map();
 let views = 0;
+let precache = 0;
 
 for (const r of all) {
   let url;
@@ -119,6 +123,12 @@ for (const r of all) {
     continue;
   }
   if (ASSET.test(url.pathname) || Number(r.status) >= 400) continue;
+  // The service worker precaches every page when it installs or updates (referer /sw.js): about a
+  // hundred requests per install, none of them a person looking at a page
+  if (/\/sw\.js$/.test(r.referer ?? "")) {
+    precache++;
+    continue;
+  }
   const ua = r.userAgent ?? "";
   const bot = BOTS.find(([, re]) => re.test(ua));
   if (bot) {
@@ -135,6 +145,7 @@ for (const r of all) {
 
 console.log(`Drivetron traffic, last ${days} day${days === 1 ? "" : "s"} (from ${since.slice(0, 16)} UTC)`);
 console.log(`page views by people: ${views}   (log entries read: ${all.length})`);
+console.log(`service worker precache requests: ${precache}   (each new or updated install fetches every page)`);
 print("Where visits came from", sources);
 print("AI assistants: pages they sent people to", aiPages);
 print("Top pages", pages);
