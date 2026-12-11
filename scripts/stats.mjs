@@ -70,7 +70,7 @@ async function list(path, mask) {
 
 // The Play review account's made-up family (scripts/seed-review.mjs) isn't a customer
 const families = (await list("families", ["createdAt", "learners", "learnerName", "state"])).filter((d) => idOf(d) !== "playReview");
-const payments = await list("payments", ["amount", "currency", "livemode", "matched", "at", "familyId", "learnerId"]);
+const payments = await list("payments", ["amount", "currency", "livemode", "matched", "at", "familyId", "learnerId", "source"]);
 
 const now = Date.now();
 const DAY = 86_400_000;
@@ -131,7 +131,9 @@ console.log(`  unlocked (paid)       ${unlocked.length}   ${pct(unlocked.length,
 
 console.log("\nPayments (live)");
 const revenue = liveMatched.reduce((s, p) => s + (p.amount ?? 0), 0);
-console.log(`  paid unlocks          ${liveMatched.length}   $${(revenue / 100).toFixed(2)} gross (before Stripe fees)`);
+const fromPlay = liveMatched.filter((p) => p.source === "play");
+console.log(`  paid unlocks          ${liveMatched.length}   $${(revenue / 100).toFixed(2)} gross (before Stripe and Google Play fees)`);
+console.log(`    Stripe / Google Play ${liveMatched.length - fromPlay.length} / ${fromPlay.length}`);
 if (live.length !== liveMatched.length) console.log(`  ⚠ unmatched payments  ${live.length - liveMatched.length}  (paid for a missing log: refund or unlock by hand)`);
 
 console.log(`\nNew families per week (last ${WEEKS})`);

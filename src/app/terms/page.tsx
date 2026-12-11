@@ -58,9 +58,10 @@ export default function TermsPage() {
         doesn&apos;t renew. Logs started before paid unlocks launched stay free.
       </p>
       <p>
-        Payments are processed by Stripe, which may act as the seller of record and collect any sales tax; its terms also
-        apply to the payment. If you&apos;re not happy, email {mail} within 30 days of paying for a full refund. Your logged
-        drives always stay viewable and printable, paid or not.
+        Payments are processed by Stripe or, in the Android app, by Google Play. Either may act as the seller of record
+        and collect any sales tax, and its terms also apply to the payment. If you&apos;re not happy, email {mail} within 30
+        days of paying for a full refund (for a Google Play purchase you can also ask Google Play). Your logged drives
+        always stay viewable and printable, paid or not.
       </p>
 
       <h2>Your data</h2>

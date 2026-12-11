@@ -54,6 +54,9 @@ const BOTS = [
   // Our own traffic: the setup test pings (2026-12-08, with a ChatGPT referrer), hometron's uptime
   // check, and the Android emulator used to test the Play app (sdk_gphone)
   ["our own checks and tests", /drivetron-log-check|hometron-fleet-check|sdk_gphone/],
+  // Play review: its policy checker (PlayStore-Google, plus a bare "Google" agent that fetches the same
+  // pages) and its test phone, a OnePlus 8 Pro still on Chrome 90 (seen launching the app 2026-12-09)
+  ["Google Play review", /PlayStore-Google|^Google$|OnePlus8Pro.*Chrome\/90\./],
   ["Googlebot", /Googlebot|Google-InspectionTool|GoogleOther/i],
   ["Bingbot", /bingbot|BingPreview/i],
   ["OpenAI (GPTBot, search, ChatGPT-User)", /GPTBot|OAI-SearchBot|ChatGPT-User/i],
@@ -61,9 +64,9 @@ const BOTS = [
   ["Perplexity", /Perplexity/i],
   ["Apple", /Applebot/i],
   ["DuckDuckGo", /DuckDuckBot|DuckAssistBot/i],
-  // Monitors and scanners, a bare "Google" agent (fetches pages' .txt payloads), and Chrome before
-  // version 100 (2022): scrapers pose as old Chrome, people's browsers update themselves
-  ["other bots", /bot|crawl|spider|slurp|fetch|curl|python|headless|monitor|scanner|sitewatch|^Google$|Chrome\/[1-9]\d\./i],
+  // Monitors and scanners, and Chrome before version 100 (2022): scrapers pose as old Chrome, and
+  // people's browsers update themselves
+  ["other bots", /bot|crawl|spider|slurp|fetch|curl|python|headless|monitor|scanner|sitewatch|Chrome\/[1-9]\d\./i],
 ];
 
 /** Referring sites grouped into the sources we care about */

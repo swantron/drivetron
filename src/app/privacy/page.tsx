@@ -54,8 +54,9 @@ export default function PrivacyPage() {
           log&apos;s owner so the owner can tell who it is. The request is deleted once it&apos;s approved or declined.
         </li>
         <li>
-          <strong>Payments:</strong> if you buy an unlock, a record of which teen&apos;s log it unlocked, the amount, and
-          Stripe&apos;s reference for the payment. Your card and billing details go to Stripe, never to Drivetron.
+          <strong>Payments:</strong> if you buy an unlock, a record of which teen&apos;s log it unlocked, who bought it, the
+          amount, and Stripe&apos;s or Google Play&apos;s reference for the payment (for Google Play, its order number and the
+          country it was bought in). Your card and billing details go to Stripe or Google Play, never to Drivetron.
         </li>
       </ul>
 
@@ -88,6 +89,13 @@ export default function PrivacyPage() {
           <strong>Stripe</strong> processes unlock payments under its{" "}
           <a href="https://stripe.com/privacy" target="_blank" rel="noreferrer">
             privacy policy
+          </a>
+          .
+        </li>
+        <li>
+          <strong>Google Play</strong> processes unlock payments made in the Android app under{" "}
+          <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">
+            Google&apos;s privacy policy
           </a>
           .
         </li>

@@ -19,6 +19,11 @@ screen), so the login page hides "Sign in with Google" there and opens the email
 (`useAndroidWebView()` in `src/lib/platform.ts`). Test both paths before each release: with Chrome,
 then with Chrome disabled.
 
+**Play Billing.** Since version code 4 the wrapper carries Bubblewrap's `playBilling` feature, added by
+hand: the `com.google.androidbrowserhelper:billing` dependency, `PaymentActivity` and `PaymentService`
+in the manifest, and the `DigitalGoodsRequestHandler` in `DelegationService.java`. The site's side is in
+README "Google Play Billing". It only works through Chrome (not the WebView fallback).
+
 ## How the Play app differs from the website
 
 Google Play's payments policy doesn't let the app sell the $9.99 unlock through Stripe, or point

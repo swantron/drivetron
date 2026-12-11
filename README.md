@@ -152,3 +152,31 @@ Turning it on:
 
 Live since Nov 17, 2026 (`FREE_FOREVER_BEFORE` = Nov 18 UTC). The function is in live mode: to test again with
 the sandbox, swap `STRIPE_PAYMENT_LINK_ID` and the signing secret back, redeploy, then restore both.
+
+### Google Play Billing (the Android app)
+
+Play's payments policy means the Play app sells the unlock through Google Play only (never Stripe, a price
+from `PRICE_LABEL`, or a pointer to the website). In the Play app (`usePlayApp()`) the unlock card asks Play
+for the price through the Digital Goods API (`src/lib/playBilling.ts`) and buys with a `PaymentRequest`
+for `https://play.google.com/billing`. The purchase token goes to the `verifyPlayPurchase` callable
+function (`functions/src/index.ts`, logic in `play.ts`, tests in `src/utils/__tests__/play.test.ts`).
+It checks the caller is a supervising adult in the family, checks the token with the Play Developer API,
+writes the same `families/{fid}/unlocks/{learnerId}` plus `payments/play-<sha256 of token>` (`source:
+"play"`, `livemode: false` for a license tester), then consumes the purchase so another teen can be
+unlocked later. A purchase paid but never confirmed (app closed mid-way) stays unconsumed in Play, and the
+unlock card retries it for the learner that phone remembers buying for. Without Play Billing (the WebView
+fallback on phones without Chrome) the card says it can't be bought there. Refunds: Play Console → Order
+management. A refunded Play purchase doesn't lock the learner again (nor does a Stripe one).
+
+Turning it on (Android app version code 4 adds Play Billing to the wrapper):
+
+1. Play Console → Monetize with Play → Products → One-time products: create `learner_unlock` ("Unlock a
+   teen's driving log", $9.99) and activate it. Needs a payments profile.
+2. Google Cloud: enable the Google Play Android Developer API in `mt-services-swantron`.
+3. Play Console → Users and permissions: invite the functions' service account
+   `622256087543-compute@developer.gserviceaccount.com` with, for Drivetron, "View financial data" and
+   "Manage orders and subscriptions". It can take a day to take effect.
+4. Deploy: `firebase deploy --only functions:verifyPlayPurchase --project mt-services-swantron`.
+5. Play Console → Settings → License testing: add the testers' Gmail addresses; their purchases aren't
+   charged. Test on an internal testing track before production.
+6. Data safety: Financial info → Purchase history: collected, not shared, for app functionality.

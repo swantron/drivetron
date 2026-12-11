@@ -72,6 +72,22 @@ export function getFirebaseAuth() {
   return _auth;
 }
 
+let _functionsConnected = false;
+
+/**
+ * Cloud Functions, for the Play app's purchase check (verifyPlayPurchase). Loaded on demand, so
+ * the functions SDK stays out of every other page's bundle.
+ */
+export async function getFirebaseFunctions() {
+  const { connectFunctionsEmulator, getFunctions } = await import("firebase/functions");
+  const functions = getFunctions(getFirebaseApp(), "us-central1");
+  if (useEmulators && !_functionsConnected) {
+    connectFunctionsEmulator(functions, "127.0.0.1", 5001);
+    _functionsConnected = true;
+  }
+  return functions;
+}
+
 export function getFirebaseDb() {
   if (!_db) {
     const app = getFirebaseApp();
