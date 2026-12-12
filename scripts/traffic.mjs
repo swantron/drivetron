@@ -64,9 +64,9 @@ const BOTS = [
   ["Perplexity", /Perplexity/i],
   ["Apple", /Applebot/i],
   ["DuckDuckGo", /DuckDuckBot|DuckAssistBot/i],
-  // Monitors and scanners, and Chrome before version 100 (2022): scrapers pose as old Chrome, and
-  // people's browsers update themselves
-  ["other bots", /bot|crawl|spider|slurp|fetch|curl|python|headless|monitor|scanner|sitewatch|Chrome\/[1-9]\d\./i],
+  // Monitors and scanners, and Chrome before version 100 (2022) or iOS 13.2.3 (2019): scrapers pose
+  // as old browsers, and people's browsers update themselves
+  ["other bots", /bot|crawl|spider|slurp|fetch|curl|python|headless|monitor|scanner|sitewatch|mapper|analysis|Chrome\/[1-9]\d\.|iPhone OS 13_2_3 /i],
 ];
 
 /** Referring sites grouped into the sources we care about */
@@ -117,6 +117,7 @@ const aiPages = new Map();
 const days_ = new Map();
 let views = 0;
 let precache = 0;
+let probes = 0;
 
 for (const r of all) {
   let url;
@@ -125,7 +126,14 @@ for (const r of all) {
   } catch {
     continue;
   }
-  if (ASSET.test(url.pathname) || Number(r.status) >= 400) continue;
+  if (ASSET.test(url.pathname)) continue;
+  // Only pages actually served count. Missing pages and redirects are almost all scanners probing
+  // for /.env, /wp-admin and the like (a real visitor's redirect is followed by the 200 it lands on)
+  const status = Number(r.status);
+  if (status !== 200 && status !== 304) {
+    probes++;
+    continue;
+  }
   // The service worker precaches every page when it installs or updates (referer /sw.js): about a
   // hundred requests per install, none of them a person looking at a page
   if (/\/sw\.js$/.test(r.referer ?? "")) {
@@ -149,6 +157,7 @@ for (const r of all) {
 console.log(`Drivetron traffic, last ${days} day${days === 1 ? "" : "s"} (from ${since.slice(0, 16)} UTC)`);
 console.log(`page views by people: ${views}   (log entries read: ${all.length})`);
 console.log(`service worker precache requests: ${precache}   (each new or updated install fetches every page)`);
+console.log(`redirects and missing pages: ${probes}   (mostly scanners probing for files the site doesn't have)`);
 print("Where visits came from", sources);
 print("AI assistants: pages they sent people to", aiPages);
 print("Top pages", pages);
