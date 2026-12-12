@@ -63,7 +63,13 @@ function Login() {
       {!webView && <LoginButton />}
       {/* The link comes back here with the same `next`, so it lands where Google sign-in would */}
       <EmailLinkSignIn
-        continueUrl={typeof window === "undefined" ? "" : `${window.location.origin}/login?next=${encodeURIComponent(dest)}`}
+        continueUrl={
+          typeof window === "undefined"
+            ? ""
+            : // Asked for in the Play app: the link opens the app afresh (a new session), so it carries
+              // source=play to keep the Play app's rules (no Stripe price or checkout) after sign-in
+              `${window.location.origin}/login?next=${encodeURIComponent(dest)}${playApp ? "&source=play" : ""}`
+        }
         startOpen={webView}
       />
       <QaSignIn />

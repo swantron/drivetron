@@ -46,9 +46,12 @@ public class LauncherActivity
     protected Uri getLaunchingUrl() {
         // Get the original launch Url.
         Uri uri = super.getLaunchingUrl();
-
-        
-
+        // Mark every launch as the Play app, links into it included (an email sign-in link, say),
+        // not just the start URL: the site uses source=play to hide the Stripe price and checkout,
+        // which Play's payments policy forbids in here (usePlayApp() in src/lib/platform.ts).
+        if (uri != null && uri.getQueryParameter("source") == null) {
+            uri = uri.buildUpon().appendQueryParameter("source", "play").build();
+        }
         return uri;
     }
 }

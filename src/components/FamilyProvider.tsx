@@ -65,14 +65,31 @@ export function FamilyProvider({ children }: { children: React.ReactNode }) {
   const [famState, setFamState] = useState<{ uid: string; family: Family | null; error: string | null } | null>(null);
   const [driveState, setDriveState] = useState<{ familyId: string; drives: Drive[]; pendingIds: Set<string> } | null>(null);
 
+  // Right after switching accounts the first family query can be refused (permission-denied) while
+  // the database connection is still on the previous sign-in. A listener that errors is dead, so try
+  // again a few times before showing the error.
+  const [famRetry, setFamRetry] = useState<{ uid: string; n: number }>({ uid: "", n: 0 });
+  const famTries = famRetry.uid === uid ? famRetry.n : 0;
   useEffect(() => {
     if (!uid) return;
-    return subscribeToMyFamily(
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const unsub = subscribeToMyFamily(
       uid,
       (family) => setFamState({ uid, family, error: null }),
-      (e) => setFamState({ uid, family: null, error: e.message })
+      (e) => {
+        if (famTries < 3) {
+          console.warn("family subscription failed, retrying", e.message);
+          timer = setTimeout(() => setFamRetry({ uid, n: famTries + 1 }), 1500 * (famTries + 1));
+        } else {
+          setFamState({ uid, family: null, error: e.message });
+        }
+      }
     );
-  }, [uid]);
+    return () => {
+      unsub();
+      if (timer) clearTimeout(timer);
+    };
+  }, [uid, famTries]);
 
   const fam = famState && famState.uid === uid ? famState : null;
   const familyId = fam?.family?.id ?? null;
