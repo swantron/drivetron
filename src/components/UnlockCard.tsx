@@ -11,7 +11,7 @@ import { firstName } from "@/utils/learners";
 import { formatMinutes } from "@/utils/progress";
 import { nowMs } from "@/utils/time";
 import { usePlayApp } from "@/lib/platform";
-import { buyWithPlay, finishPendingPlayPurchases, playPrice, type PlayOutcome } from "@/lib/playBilling";
+import { buyWithPlay, finishPendingPlayPurchases, playDiagnostic, playPrice, type PlayOutcome } from "@/lib/playBilling";
 
 /** The unlock's price from Google Play: undefined while asking, null when Play Billing isn't available. */
 function usePlayPrice(enabled: boolean): string | null | undefined {
@@ -188,6 +188,9 @@ function PlayUnlockCard() {
           Logging more of {name}&apos;s drives needs an unlock, which Google Play can&apos;t sell on this phone.
         </p>
         <p className={muted}>Everything logged so far stays here, and the printable log still works.</p>
+        <p className="text-xs text-gray-400" data-testid="play-diagnostic">
+          Play Billing: {playDiagnostic() ?? "unavailable"} · {typeof navigator === "undefined" ? "" : (navigator.userAgent.match(/Chrome\/[\d.]+/)?.[0] ?? "no Chrome")}
+        </p>
       </section>
     );
   }
