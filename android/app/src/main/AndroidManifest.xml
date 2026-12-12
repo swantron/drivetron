@@ -205,8 +205,11 @@
 
         <service
             android:name=".DelegationService"
-            android:enabled="@bool/enableNotification"
-            android:exported="@bool/enableNotification">
+            android:enabled="true"
+            android:exported="true">
+            <!-- Always on: it carries Play Billing (DigitalGoodsRequestHandler), not just notification
+                 delegation. Tied to enableNotification (false) it was disabled, and the site saw no
+                 Digital Goods API ("Google Play can't sell it on this phone", version 5). -->
 
             
 

@@ -20,8 +20,8 @@
     "path": "./drivetron-upload.keystore",
     "alias": "upload"
   },
-  "appVersionName": "1.1.1",
-  "appVersionCode": 5,
+  "appVersionName": "1.1.2",
+  "appVersionCode": 6,
   "shortcuts": [],
   "generatorApp": "bubblewrap-cli",
   "webManifestUrl": "https://drivetron.app/manifest.json",
@@ -47,5 +47,5 @@
   "fileHandlers": [],
   "launchHandlerClientMode": "",
   "displayOverride": [],
-  "appVersion": "1.1.1"
+  "appVersion": "1.1.2"
 }
