@@ -53,9 +53,11 @@ export function EmailLinkSignIn({ continueUrl, startOpen = false }: { continueUr
   );
   const [phase, setPhase] = useState<Phase>(() => {
     if (arrival === null) return { kind: "form" };
-    if (arrival !== "") return { kind: "finishing" };
+    // The Play app runs in Chrome (android/LauncherActivity.java), so in any other browser a Play
+    // link is in the wrong place, even when that browser remembers the address from an earlier try
     const href = playHandoff(window.location.href);
-    return href ? { kind: "handoff", href } : { kind: "confirm" };
+    if (href && (arrival === "" || !/Chrome\//.test(navigator.userAgent))) return { kind: "handoff", href };
+    return arrival === "" ? { kind: "confirm" } : { kind: "finishing" };
   });
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -75,12 +77,14 @@ export function EmailLinkSignIn({ continueUrl, startOpen = false }: { continueUr
   };
 
   // Opened on the device that asked for it: finish without asking for the address again
+  // (not while offering the Play app hand-off: finishing here would use up the link)
+  const finishing = phase.kind === "finishing";
   useEffect(() => {
-    if (!arrival) return;
+    if (!arrival || !finishing) return;
     finishEmailSignIn(arrival, window.location.href).catch((e) => {
       setPhase({ kind: "error", message: errorMessage(e) });
     });
-  }, [arrival]);
+  }, [arrival, finishing]);
 
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -116,7 +120,7 @@ export function EmailLinkSignIn({ continueUrl, startOpen = false }: { continueUr
         <a href={phase.href} className={`${primaryBtn} block`}>
           Open in the Drivetron app
         </a>
-        <button className="underline" onClick={() => setPhase({ kind: "confirm" })}>
+        <button className="underline" onClick={() => setPhase(arrival ? { kind: "finishing" } : { kind: "confirm" })}>
           Sign in in this browser instead
         </button>
       </div>
