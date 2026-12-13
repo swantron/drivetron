@@ -36,7 +36,7 @@ function setup(opts: { family?: PlayFamily; purchase?: PlayPurchase | null; earl
     },
   };
   const log = { info: () => {}, warn: (m: string) => warnings.push(m), error: () => {} };
-  const run = (input: Partial<{ uid: string; purchaseToken: unknown; familyId: unknown; learnerId: unknown }> = {}) =>
+  const run = (input: Partial<{ uid: string; purchaseToken: unknown; familyId: unknown; learnerId: unknown; retryOnly: unknown }> = {}) =>
     handlePlayPurchase({ uid: "parent", purchaseToken: TOKEN, familyId: "fam1", learnerId: "kid1", ...input }, config, store, api, log);
   return { run, records, consumed, warnings };
 }
@@ -113,6 +113,25 @@ describe("handlePlayPurchase", () => {
   it("won't move a purchase to another learner", async () => {
     const t = setup({ earlier: { familyId: "fam1", learnerId: "kid0" } });
     expect(await t.run()).toBe("used");
+  });
+
+  it("on a retry, consumes a purchase this family recorded, for whichever learner", async () => {
+    const t = setup({ earlier: { familyId: "fam1", learnerId: "kid0" } });
+    expect(await t.run({ learnerId: undefined, retryOnly: true })).toBe("unlocked");
+    expect(t.consumed).toEqual([TOKEN]);
+    expect(t.records).toHaveLength(0);
+  });
+
+  it("on a retry, never records a new purchase or finishes another family's", async () => {
+    const unknown = setup();
+    expect(await unknown.run({ learnerId: undefined, retryOnly: true })).toBe("invalid");
+    expect(unknown.records).toHaveLength(0);
+    expect(unknown.consumed).toHaveLength(0);
+    const other = setup({ earlier: { familyId: "fam2", learnerId: "kid1" } });
+    expect(await other.run({ learnerId: undefined, retryOnly: true })).toBe("invalid");
+    expect(other.consumed).toHaveLength(0);
+    const teen = setup({ earlier: { familyId: "fam1", learnerId: "kid1" } });
+    expect(await teen.run({ uid: "teen", learnerId: undefined, retryOnly: true })).toBe("not-allowed");
   });
 
   it("still unlocks when consuming fails, so the app can retry the consume", async () => {

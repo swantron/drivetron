@@ -91,13 +91,15 @@ export async function playPrice(): Promise<string | null> {
 
 export type PlayOutcome = "unlocked" | "pending" | "canceled" | "failed";
 
-async function verify(purchaseToken: string, familyId: string, learnerId: string): Promise<string> {
+/** `learnerId` null: only finish (consume) a purchase this family already recorded (`retryOnly`) */
+async function verify(purchaseToken: string, familyId: string, learnerId: string | null): Promise<string> {
   const { httpsCallable } = await import("firebase/functions");
-  const call = httpsCallable<{ purchaseToken: string; familyId: string; learnerId: string }, { result: string }>(
-    await getFirebaseFunctions(),
-    "verifyPlayPurchase"
-  );
-  return (await call({ purchaseToken, familyId, learnerId })).data.result;
+  const call = httpsCallable<
+    { purchaseToken: string; familyId: string; learnerId?: string; retryOnly?: boolean },
+    { result: string }
+  >(await getFirebaseFunctions(), "verifyPlayPurchase");
+  const data = learnerId === null ? { purchaseToken, familyId, retryOnly: true } : { purchaseToken, familyId, learnerId };
+  return (await call(data)).data.result;
 }
 
 /** Opens Play's purchase sheet for this learner's unlock and confirms the purchase with the server. */
@@ -137,17 +139,20 @@ export async function buyWithPlay(familyId: string, learnerId: string): Promise<
  */
 export async function finishPendingPlayPurchases(familyId: string): Promise<boolean> {
   const s = await playService();
+  if (!s) return false;
+  // The learner a purchase in progress was for, if it's this family's. Without one, only purchases
+  // the server already recorded get finished: Play refunds any it isn't told were consumed in 3 days.
   const pending = readPendingUnlock(nowMs());
-  if (!s || !pending || pending.familyId !== familyId) return false;
+  const learnerId = pending?.familyId === familyId ? pending.learnerId : null;
   let unlocked = false;
   try {
     for (const p of await s.listPurchases()) {
       if (p.itemId !== PLAY_PRODUCT_ID) continue;
-      if ((await verify(p.purchaseToken, familyId, pending.learnerId)) === "unlocked") unlocked = true;
+      if ((await verify(p.purchaseToken, familyId, learnerId)) === "unlocked") unlocked = true;
     }
   } catch {
     return unlocked;
   }
-  if (unlocked) clearPendingUnlock();
+  if (unlocked && learnerId) clearPendingUnlock();
   return unlocked;
 }

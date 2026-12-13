@@ -84,7 +84,11 @@ export function purchaseKey(token: string): string {
 }
 
 export async function handlePlayPurchase(
-  input: { uid: string; purchaseToken: unknown; familyId: unknown; learnerId: unknown },
+  /**
+   * `retryOnly`: the app found a purchase Play still lists as unconsumed. Consume it if it's one this
+   * family already recorded, whichever learner it unlocked; never record a new one (no learner given).
+   */
+  input: { uid: string; purchaseToken: unknown; familyId: unknown; learnerId: unknown; retryOnly?: unknown },
   config: { productId: string; priceCents: number; currency: string },
   store: PlayStore,
   api: PlayApi,
@@ -92,24 +96,32 @@ export async function handlePlayPurchase(
 ): Promise<PlayResult> {
   const { uid, purchaseToken: token, familyId, learnerId } = input;
   if (typeof token !== "string" || token.length < 10 || token.length > 2000) return "bad-request";
-  if (typeof familyId !== "string" || !ID.test(familyId) || typeof learnerId !== "string" || !ID.test(learnerId)) {
-    return "bad-request";
-  }
-
-  const family = await store.getFamily(familyId);
-  const learnerExists =
-    learnerId in (family.learners ?? {}) || (learnerId === "primary" && !!family.learnerName);
-  if (!family.exists || family.members?.[uid]?.role !== "supervisor" || !learnerExists) return "not-allowed";
-
+  if (typeof familyId !== "string" || !ID.test(familyId)) return "bad-request";
   const key = purchaseKey(token);
   const consume = async () => {
     try {
       await api.consume(config.productId, token);
     } catch (e) {
       // The unlock is written; the app retries with any purchase Play still lists as unconsumed.
+      // Play refunds a purchase that isn't consumed (or acknowledged) within 3 days.
       log.warn("Couldn't consume Play purchase", { key, error: String(e) });
     }
   };
+
+  if (input.retryOnly === true) {
+    const family = await store.getFamily(familyId);
+    if (!family.exists || family.members?.[uid]?.role !== "supervisor") return "not-allowed";
+    const earlier = await store.getPurchase(key);
+    if (!earlier || earlier.familyId !== familyId) return "invalid";
+    await consume();
+    return "unlocked";
+  }
+
+  if (typeof learnerId !== "string" || !ID.test(learnerId)) return "bad-request";
+  const family = await store.getFamily(familyId);
+  const learnerExists =
+    learnerId in (family.learners ?? {}) || (learnerId === "primary" && !!family.learnerName);
+  if (!family.exists || family.members?.[uid]?.role !== "supervisor" || !learnerExists) return "not-allowed";
 
   const earlier = await store.getPurchase(key);
   if (earlier) {

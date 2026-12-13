@@ -177,15 +177,25 @@ function browserDiagnostic(): string {
   return `${browser}${/; wv\)/.test(ua) ? " WebView" : ""} · ${standalone} · from ${from} · ${window.location.host}`;
 }
 
+/**
+ * In the Play app, for supervising adults, on every page: finishes Play purchases that were paid but
+ * never confirmed or consumed (app closed mid-way, or Play's consume call failed). Play refunds a
+ * purchase that isn't consumed within 3 days, so this can't wait for the unlock card, which is gone
+ * once the learner is unlocked. Rendered by AppShell.
+ */
+export function PlayPurchaseRetry() {
+  const { family, isSupervisor } = useFamily();
+  const playApp = usePlayApp();
+  const familyId = family?.id;
+  useEffect(() => {
+    if (playApp && familyId && isSupervisor) void finishPendingPlayPurchases(familyId);
+  }, [playApp, familyId, isSupervisor]);
+  return null;
+}
+
 function PlayUnlockCard() {
   const { family, learner, isSupervisor } = useFamily();
   const price = usePlayPrice(true);
-
-  // A purchase paid earlier but never confirmed (app closed mid-way): finish it
-  const familyId = family?.id;
-  useEffect(() => {
-    if (familyId && isSupervisor) void finishPendingPlayPurchases(familyId);
-  }, [familyId, isSupervisor]);
 
   if (!family || !learner) return null;
   const name = firstName(learner.name);

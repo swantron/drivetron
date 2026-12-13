@@ -10,6 +10,7 @@ import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { LearnerSwitcher } from "@/components/LearnerSwitcher";
 import { subscribeToJoinRequests, type JoinRequest } from "@/lib/firebase/firestore";
 import { needsConfirming } from "@/utils/signoff";
+import { PlayPurchaseRetry } from "@/components/UnlockCard";
 
 const tabs = [
   { href: "/home", label: "Home", icon: "M3 12l9-8 9 8M5 10v10h14V10" },
@@ -73,7 +74,12 @@ function FamilyGate({ children }: { children: React.ReactNode }) {
       </div>
     );
   }
-  return <>{children}</>;
+  return (
+    <>
+      <PlayPurchaseRetry />
+      {children}
+    </>
+  );
 }
 
 /** Owner only: live list of people waiting to be approved. */

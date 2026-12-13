@@ -121,7 +121,13 @@ export const verifyPlayPurchase = onCall(
     const data = (request.data ?? {}) as Record<string, unknown>;
     try {
       const result = await handlePlayPurchase(
-        { uid: request.auth.uid, purchaseToken: data.purchaseToken, familyId: data.familyId, learnerId: data.learnerId },
+        {
+          uid: request.auth.uid,
+          purchaseToken: data.purchaseToken,
+          familyId: data.familyId,
+          learnerId: data.learnerId,
+          retryOnly: data.retryOnly,
+        },
         { productId: PLAY_PRODUCT_ID, priceCents: priceCents.value(), currency: "USD" },
         playStore,
         playApi,
