@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { finishEmailSignIn, isEmailSignInLink, isReviewEmail, rememberedSignInEmail, sendEmailSignInLink, signInWithPassword } from "@/lib/firebase/auth";
-import { input, muted, secondaryBtn } from "@/components/ui/styles";
+import { input, muted, primaryBtn, secondaryBtn } from "@/components/ui/styles";
+import { PLAY_PACKAGE } from "@/lib/platform";
 
 type Phase =
   | { kind: "form" }
@@ -10,6 +11,8 @@ type Phase =
   | { kind: "sent"; email: string }
   /** Opened a sign-in link on a device that didn't send it: ask which address it went to */
   | { kind: "confirm" }
+  /** A link asked for in the Play app, opened in another browser on the phone: send it to the app */
+  | { kind: "handoff"; href: string }
   | { kind: "finishing" }
   | { kind: "error"; message: string };
 
@@ -25,6 +28,19 @@ function errorMessage(e: unknown): string {
 }
 
 /**
+ * The Play app runs in Chrome, but Android opens the email's link in the default browser (Firefox,
+ * Samsung Internet...), whose storage isn't the app's: signing in there leaves the app signed out.
+ * An intent: link hands the same URL to the app instead, where the address it went to is remembered.
+ * Only for links asked for in the Play app (source=play), on Android, in a browser that didn't send them.
+ */
+function playHandoff(href: string): string | null {
+  if (!/Android/.test(navigator.userAgent)) return null;
+  const url = new URL(href);
+  if (url.searchParams.get("source") !== "play") return null;
+  return `intent://${url.host}${url.pathname}${url.search}#Intent;scheme=https;package=${PLAY_PACKAGE};end`;
+}
+
+/**
  * Email-link sign-in: for parents and teens without a Google account (most often on iPhone).
  * `continueUrl` is where the link lands, which must be this /login page so it can finish the sign-in.
  */
@@ -34,9 +50,12 @@ export function EmailLinkSignIn({ continueUrl, startOpen = false }: { continueUr
   const [arrival] = useState<string | null>(() =>
     typeof window !== "undefined" && isEmailSignInLink(window.location.href) ? (rememberedSignInEmail() ?? "") : null
   );
-  const [phase, setPhase] = useState<Phase>(
-    arrival === null ? { kind: "form" } : arrival === "" ? { kind: "confirm" } : { kind: "finishing" }
-  );
+  const [phase, setPhase] = useState<Phase>(() => {
+    if (arrival === null) return { kind: "form" };
+    if (arrival !== "") return { kind: "finishing" };
+    const href = playHandoff(window.location.href);
+    return href ? { kind: "handoff", href } : { kind: "confirm" };
+  });
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [open, setOpen] = useState(arrival !== null);
@@ -87,6 +106,20 @@ export function EmailLinkSignIn({ continueUrl, startOpen = false }: { continueUr
   };
 
   if (phase.kind === "finishing") return <p className={muted}>Signing you in…</p>;
+
+  if (phase.kind === "handoff") {
+    return (
+      <div className="w-full max-w-xs space-y-3 text-sm">
+        <p>This link opened in your browser. Open it in the Drivetron app to sign in there.</p>
+        <a href={phase.href} className={`${primaryBtn} block`}>
+          Open in the Drivetron app
+        </a>
+        <button className="underline" onClick={() => setPhase({ kind: "confirm" })}>
+          Sign in in this browser instead
+        </button>
+      </div>
+    );
+  }
 
   if (phase.kind === "sent") {
     return (
