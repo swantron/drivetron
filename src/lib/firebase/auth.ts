@@ -11,6 +11,7 @@ import {
 } from "firebase/auth";
 import { clearIndexedDbPersistence, terminate } from "firebase/firestore";
 import { getFirebaseAuth, getFirebaseDb } from "./config";
+import { PLAY_PACKAGE } from "@/lib/platform";
 
 export async function signInWithGoogle() {
   return signInWithPopup(getFirebaseAuth(), new GoogleAuthProvider());
@@ -43,8 +44,23 @@ export async function signOut() {
  */
 const EMAIL_KEY = "drivetron.emailForSignIn";
 
-export async function sendEmailSignInLink(email: string, continueUrl: string) {
-  await sendSignInLinkToEmail(getFirebaseAuth(), email, { url: continueUrl, handleCodeInApp: true });
+/** The site's own domain, for sign-in links that open the Play app (`sendEmailSignInLink`) */
+const APP_LINK_DOMAIN = "drivetron.app";
+
+/**
+ * `forPlayApp`: asked for in the Play app. By default the emailed link is on
+ * mt-services-swantron.firebaseapp.com (Firebase refuses a custom action URL for this project), so
+ * Android opens it in the default browser, whose storage isn't the app's Chrome, and the app stays
+ * signed out. A link on drivetron.app (`linkDomain`, which only applies with an Android package) is
+ * one Android hands to the app, which then follows it to the same sign-in page.
+ */
+export async function sendEmailSignInLink(email: string, continueUrl: string, forPlayApp = false) {
+  const appLink = forPlayApp && window.location.hostname === APP_LINK_DOMAIN;
+  await sendSignInLinkToEmail(getFirebaseAuth(), email, {
+    url: continueUrl,
+    handleCodeInApp: true,
+    ...(appLink && { linkDomain: APP_LINK_DOMAIN, android: { packageName: PLAY_PACKAGE, installApp: false } }),
+  });
   try {
     localStorage.setItem(EMAIL_KEY, email);
   } catch {

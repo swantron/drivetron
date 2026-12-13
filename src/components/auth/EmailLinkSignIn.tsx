@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { finishEmailSignIn, isEmailSignInLink, isReviewEmail, rememberedSignInEmail, sendEmailSignInLink, signInWithPassword } from "@/lib/firebase/auth";
 import { input, muted, primaryBtn, secondaryBtn } from "@/components/ui/styles";
-import { PLAY_PACKAGE } from "@/lib/platform";
+import { PLAY_PACKAGE, usePlayApp } from "@/lib/platform";
 
 type Phase =
   | { kind: "form" }
@@ -28,7 +28,8 @@ function errorMessage(e: unknown): string {
 }
 
 /**
- * The Play app runs in Chrome, but Android opens the email's link in the default browser (Firefox,
+ * The fallback for `sendEmailSignInLink`'s app link (an older email, or Android not handing the link to
+ * the app). The Play app runs in Chrome, but Android opens the email's link in the default browser (Firefox,
  * Samsung Internet...), whose storage isn't the app's: signing in there leaves the app signed out.
  * An intent: link hands the same URL to the app instead, where the address it went to is remembered.
  * Only for links asked for in the Play app (source=play), on Android, in a browser that didn't send them.
@@ -59,6 +60,7 @@ export function EmailLinkSignIn({ continueUrl, startOpen = false }: { continueUr
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [open, setOpen] = useState(arrival !== null);
+  const playApp = usePlayApp();
   // The Play review account signs in with a password (see REVIEW_EMAIL)
   const review = isReviewEmail(email);
 
@@ -98,7 +100,7 @@ export function EmailLinkSignIn({ continueUrl, startOpen = false }: { continueUr
     }
     setPhase({ kind: "sending" });
     try {
-      await sendEmailSignInLink(email.trim(), continueUrl);
+      await sendEmailSignInLink(email.trim(), continueUrl, playApp);
       setPhase({ kind: "sent", email: email.trim() });
     } catch (err) {
       setPhase({ kind: "error", message: errorMessage(err) });
