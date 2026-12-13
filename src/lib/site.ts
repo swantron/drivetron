@@ -14,8 +14,12 @@ export function socialMeta(title: string, description: string, path: string) {
   };
 }
 
-/** The Google Play listing (package app.drivetron, see android/). */
-export const PLAY_URL = "https://play.google.com/store/apps/details?id=app.drivetron";
+/**
+ * The Google Play listing (package app.drivetron, see android/). The utm tags put the website's
+ * visitors under "Tracked channels (UTM)" in Play Console's store listing acquisition report: the
+ * site's own logs never see the tap, since it leaves for play.google.com.
+ */
+export const PLAY_URL = "https://play.google.com/store/apps/details?id=app.drivetron&utm_source=drivetron.app&utm_campaign=site";
 /**
  * Whether the public pages link to the Play listing. Set it to true once Play has approved the app
  * and the listing opens for everyone; until then the link would land on "not found".
