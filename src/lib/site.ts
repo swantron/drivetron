@@ -20,4 +20,4 @@ export const PLAY_URL = "https://play.google.com/store/apps/details?id=app.drive
  * Whether the public pages link to the Play listing. Set it to true once Play has approved the app
  * and the listing opens for everyone; until then the link would land on "not found".
  */
-export const PLAY_LISTED = false;
+export const PLAY_LISTED = true;

@@ -114,6 +114,7 @@ export async function handlePlayPurchase(
     const earlier = await store.getPurchase(key);
     if (!earlier || earlier.familyId !== familyId) return "invalid";
     await consume();
+    log.info("Retried an earlier Play purchase's consume", { key, familyId });
     return "unlocked";
   }
 

@@ -11,7 +11,7 @@ import { firstName } from "@/utils/learners";
 import { formatMinutes } from "@/utils/progress";
 import { nowMs } from "@/utils/time";
 import { usePlayApp } from "@/lib/platform";
-import { buyWithPlay, finishPendingPlayPurchases, playDiagnostic, playPrice, type PlayOutcome } from "@/lib/playBilling";
+import { buyWithPlay, finishPendingPlayPurchases, playPrice, type PlayOutcome } from "@/lib/playBilling";
 
 /** The unlock's price from Google Play: undefined while asking, null when Play Billing isn't available. */
 function usePlayPrice(enabled: boolean): string | null | undefined {
@@ -166,17 +166,6 @@ export function FreeHoursNotice() {
   );
 }
 
-/** The Play app's unlock card: Play's price and purchase sheet, or a note when Play Billing isn't there. */
-/** Temporary, for the Play Billing test: which browser this runs in and how it was opened */
-function browserDiagnostic(): string {
-  if (typeof navigator === "undefined") return "";
-  const ua = navigator.userAgent;
-  const browser = ua.match(/(Firefox|SamsungBrowser|Chrome)\/[\d.]+/)?.[0] ?? ua.slice(0, 60);
-  const standalone = window.matchMedia("(display-mode: standalone)").matches ? "standalone" : "tab";
-  const from = document.referrer ? new URL(document.referrer).protocol.replace(":", "") : "none";
-  return `${browser}${/; wv\)/.test(ua) ? " WebView" : ""} · ${standalone} · from ${from} · ${window.location.host}`;
-}
-
 /**
  * In the Play app, for supervising adults, on every page: finishes Play purchases that were paid but
  * never confirmed or consumed (app closed mid-way, or Play's consume call failed). Play refunds a
@@ -193,6 +182,7 @@ export function PlayPurchaseRetry() {
   return null;
 }
 
+/** The Play app's unlock card: Play's price and purchase sheet, or a note when Play Billing isn't there. */
 function PlayUnlockCard() {
   const { family, learner, isSupervisor } = useFamily();
   const price = usePlayPrice(true);
@@ -208,9 +198,6 @@ function PlayUnlockCard() {
           Logging more of {name}&apos;s drives needs an unlock, which Google Play can&apos;t sell on this phone.
         </p>
         <p className={muted}>Everything logged so far stays here, and the printable log still works.</p>
-        <p className="text-xs text-gray-400" data-testid="play-diagnostic">
-          Play Billing: {playDiagnostic() ?? "unavailable"} · {browserDiagnostic()}
-        </p>
       </section>
     );
   }

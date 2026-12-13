@@ -42,29 +42,13 @@ declare global {
 
 let service: Promise<DigitalGoodsService | null> | null = null;
 
-/**
- * Why Play Billing isn't available, shown in small print on the "can't be bought here" card so a
- * failure on a real phone can be told apart without a debugger: no-api (the page has no Digital
- * Goods API: not the Play app's Chrome, or the payment permission is blocked), service (Chrome
- * refused the service, with its message), no-product (Play returned no learner_unlock), details.
- */
-let diagnostic: string | null = null;
-export function playDiagnostic(): string | null {
-  return diagnostic;
-}
-const errText = (e: unknown) => (e instanceof Error ? `${e.name}: ${e.message}` : String(e)).slice(0, 120);
-
 /** Play's Digital Goods service, or null outside the Play app (or when Play Billing isn't there). */
 export function playService(): Promise<DigitalGoodsService | null> {
   if (!service) {
     if (typeof window === "undefined" || !window.getDigitalGoodsService) {
-      diagnostic = "no-api";
       service = Promise.resolve(null);
     } else {
-      service = window.getDigitalGoodsService(PLAY_BILLING).catch((e: unknown) => {
-        diagnostic = `service ${errText(e)}`;
-        return null;
-      });
+      service = window.getDigitalGoodsService(PLAY_BILLING).catch(() => null);
     }
   }
   return service;
@@ -76,15 +60,11 @@ export async function playPrice(): Promise<string | null> {
   if (!s) return null;
   try {
     const [item] = await s.getDetails([PLAY_PRODUCT_ID]);
-    if (!item) {
-      diagnostic = "no-product";
-      return null;
-    }
+    if (!item) return null;
     return new Intl.NumberFormat(undefined, { style: "currency", currency: item.price.currency }).format(
       Number(item.price.value)
     );
-  } catch (e) {
-    diagnostic = `details ${errText(e)}`;
+  } catch {
     return null;
   }
 }
