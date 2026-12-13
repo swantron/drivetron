@@ -8,6 +8,7 @@ import { ProgressCard, ReadyBanner } from "@/components/ProgressCard";
 import { DriveRow } from "@/components/DriveRow";
 import { UnlockReturn } from "@/components/UnlockReturn";
 import { ConfirmCard } from "@/components/ConfirmDrives";
+import { GettingStarted } from "@/components/GettingStarted";
 import { useFamily } from "@/components/FamilyProvider";
 import { card } from "@/components/ui/styles";
 import { firstName } from "@/utils/learners";
@@ -36,6 +37,7 @@ function Home() {
       </Suspense>
       <ReadyBanner />
       <DriveTimer />
+      <GettingStarted />
       <ConfirmCard />
       <ProgressCard />
       {recent.length > 0 && (
