@@ -167,6 +167,16 @@ export function FreeHoursNotice() {
 }
 
 /** The Play app's unlock card: Play's price and purchase sheet, or a note when Play Billing isn't there. */
+/** Temporary, for the Play Billing test: which browser this runs in and how it was opened */
+function browserDiagnostic(): string {
+  if (typeof navigator === "undefined") return "";
+  const ua = navigator.userAgent;
+  const browser = ua.match(/(Firefox|SamsungBrowser|Chrome)\/[\d.]+/)?.[0] ?? ua.slice(0, 60);
+  const standalone = window.matchMedia("(display-mode: standalone)").matches ? "standalone" : "tab";
+  const from = document.referrer ? new URL(document.referrer).protocol.replace(":", "") : "none";
+  return `${browser}${/; wv\)/.test(ua) ? " WebView" : ""} · ${standalone} · from ${from} · ${window.location.host}`;
+}
+
 function PlayUnlockCard() {
   const { family, learner, isSupervisor } = useFamily();
   const price = usePlayPrice(true);
@@ -189,7 +199,7 @@ function PlayUnlockCard() {
         </p>
         <p className={muted}>Everything logged so far stays here, and the printable log still works.</p>
         <p className="text-xs text-gray-400" data-testid="play-diagnostic">
-          Play Billing: {playDiagnostic() ?? "unavailable"} · {typeof navigator === "undefined" ? "" : (navigator.userAgent.match(/Chrome\/[\d.]+/)?.[0] ?? "no Chrome")}
+          Play Billing: {playDiagnostic() ?? "unavailable"} · {browserDiagnostic()}
         </p>
       </section>
     );
