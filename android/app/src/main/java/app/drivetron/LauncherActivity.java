@@ -16,9 +16,12 @@
 package app.drivetron;
 
 import android.content.pm.ActivityInfo;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+
+import com.google.androidbrowserhelper.trusted.TwaLauncher;
 
 
 
@@ -39,6 +42,28 @@ public class LauncherActivity
             setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
         } else {
             setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+        }
+    }
+
+    /**
+     * Opens in Chrome whenever it's installed and enabled, not the default browser: Google Play
+     * Billing (the Digital Goods API) only works in a Chrome TWA, and with Firefox as the default
+     * the unlock said "Google Play can't sell it on this phone". Without Chrome, the library picks
+     * as before (another TWA browser, else the WebView fallback).
+     */
+    private static final String CHROME = "com.android.chrome";
+
+    @Override
+    protected TwaLauncher createTwaLauncher() {
+        if (isEnabled(CHROME)) return new TwaLauncher(this, CHROME);
+        return super.createTwaLauncher();
+    }
+
+    private boolean isEnabled(String packageName) {
+        try {
+            return getPackageManager().getApplicationInfo(packageName, 0).enabled;
+        } catch (PackageManager.NameNotFoundException e) {
+            return false;
         }
     }
 
