@@ -72,7 +72,7 @@ export const montana: StateRules = {
       url: "https://opi.mt.gov/Portals/182/Page%20Files/Driver%20Education/TE%20Resources/MT-GDL-Factsheet-Log-2024.pdf",
     },
     { label: "MVD: Drivers under 18", url: "https://mvdmt.gov/new-driver-license/drivers-under-18/" },
-    { label: "MCA 61-5-132", url: "https://mca.legmt.gov/bills/2023/mca/61/5/61-5-132.htm" },
+    { label: "MCA 61-5-132", url: "https://mca.legmt.gov/bills/mca/title_0610/chapter_0050/part_0010/section_0320/0610-0050-0010-0320.html" },
   ],
   verified: "2026-11-12",
 };
