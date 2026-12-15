@@ -32,6 +32,11 @@ the "Unlock" checkout and the About page's pricing section are hidden; a learner
 sees that unlocking "isn't available in the Android app". A parent can still unlock from the website
 or an iPhone, and the unlock applies on every phone, including this app.
 
+The Play app also asks a supervising adult once, after 5 finished drives, for a Google Play rating
+(`RatePlay` on home; "Not now" or rating hides it for good on that phone). Play ranks listings largely by
+ratings. Keep the ask the same for everyone, good or bad, and never offer anything for a rating: both are
+against Play's policy.
+
 ## Before the first release (in order)
 
 1. **D-U-N-S number** (done: assigned 2026-12-03). Organization accounts skip the 12-tester closed
@@ -93,7 +98,9 @@ aren't verified, so a join request from one carries no email (firestore.rules).
 ## Store listing (draft)
 
 - **App name:** Drivetron: Teen Driving Log
-- **Short description (80):** Shared supervised driving log for teen drivers. Day and night hours, any phone.
+- **Short description (80):** Teen driving log for permit hours: day & night, your state's rules, every phone.
+  (Proposed 2026-12-14 to match how parents search, "driving log" and "permit hours"; live until then:
+  "Shared supervised driving log for teen drivers. Day and night hours, any phone.")
 - **Category:** Education (alternative: Auto & Vehicles). **Contact:** support@drivetron.app.
   **Privacy policy:** https://drivetron.app/privacy
 - **Full description** (paste as is; about 3,000 of the 4,000 characters). The first version was rejected on
@@ -104,7 +111,7 @@ aren't verified, so a join request from one carries no email (firestore.rules).
 
   > Drivetron is not a government app. It is not affiliated with, endorsed by, or approved by any state government or motor vehicle agency. It is an independent practice log; confirm current requirements with your state.
   >
-  > Drivetron is the supervised driving log the whole family shares. Parents and your teen each use their own phone, iPhone or Android, and see the same log.
+  > Drivetron is the supervised driving log the whole family shares. Log your teen's learner's permit practice hours, day and night, toward the 30 to 100 hours your state requires before the next license. Parents and your teen each use their own phone, iPhone or Android, and see the same log.
   >
   > • One tap to start and stop a drive. The timer keeps running if the phone locks, and shows on every family phone.
   > • Night hours counted for you, from sunset and sunrise where you drove, using your state's definition of night.
@@ -112,7 +119,7 @@ aren't verified, so a join request from one carries no email (firestore.rules).
   > • Teens can time their own drives but can't type in past ones or stretch the times, and anything edited afterward is marked, so the hours are ones a parent can sign for.
   > • Drives your teen times on their own phone wait for your OK, and the log shows which you confirmed.
   > • Download the whole log as a spreadsheet any time.
-  > • A printable log with totals and signature lines.
+  > • A printable log with totals and signature lines, and the totals ready for the form a parent signs, such as Pennsylvania's DL-180C or Florida's HSMV 71143.
   > • Works offline and syncs when you're back in coverage.
   >
   > Built around each state's own rules, for all 50 states and Washington, DC.

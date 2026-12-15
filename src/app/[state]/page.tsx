@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { STATES, countLimitText, formTitle, getStateBySlug, holdText, hoursText, requirementText, sourceLinks } from "@/states";
+import { FORM_STATES, STATES, countLimitText, formSlug, formTitle, getStateBySlug, holdText, hoursText, requirementText, sourceLinks } from "@/states";
 import type { StateRules } from "@/states/types";
 import { socialMeta } from "@/lib/site";
 import { PAYWALL_ON } from "@/lib/pricing";
@@ -206,6 +206,14 @@ export default async function StatePage({ params }: Props) {
                 <a href={s.formGuide.form.url} className="text-emerald-700 underline dark:text-emerald-400" target="_blank" rel="noreferrer">
                   {s.formGuide.form.label}
                 </a>
+              </p>
+            )}
+            {FORM_STATES.includes(s) && (
+              <p className="mt-2 text-sm">
+                <Link href={`/${s.slug}/${formSlug(s)}`} className="font-semibold text-emerald-700 underline dark:text-emerald-400">
+                  The full {s.formName!.replace(/^form /i, "")} guide
+                </Link>
+                : what it certifies, who signs it and where.
               </p>
             )}
           </section>

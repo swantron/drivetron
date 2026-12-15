@@ -3,18 +3,24 @@ import { randomUUID } from "node:crypto";
 import { execSync } from "node:child_process";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import withSerwistInit from "@serwist/next";
-import { STATES } from "./src/states";
+import { FORM_STATES, STATES, formSlug } from "./src/states";
 
 // Every page is a static shell that loads its data client-side, so precache
 // them all: the installed app then opens any page with no signal, not just
 // ones the phone happened to load before. Paths match Hosting's cleanUrls.
 // The dynamic [state] segment (/[state], /[state]/printable-log) is expanded to the real state
-// pages. Every URL here must exist: one 404 fails the whole service worker install, and installed
+// pages, and /[state]/[form] to the states with a form page (/pennsylvania/dl-180c). Every URL here must exist: one 404 fails the whole service worker install, and installed
 // apps then stay on their old build for good (Nov 2026: /[state]/printable-log did exactly that).
 const pageUrls = readdirSync("src/app", { recursive: true, encoding: "utf8" })
   .filter((file) => /(^|\/)page\.tsx$/.test(file))
   .map((file) => "/" + file.replace(/\/?page\.tsx$/, ""))
-  .flatMap((url) => (url.includes("[state]") ? STATES.map((s) => url.replace("[state]", s.slug)) : [url]));
+  .flatMap((url) =>
+    url.includes("[form]")
+      ? FORM_STATES.map((s) => url.replace("[state]", s.slug).replace("[form]", formSlug(s)))
+      : url.includes("[state]")
+        ? STATES.map((s) => url.replace("[state]", s.slug))
+        : [url]
+  );
 const unexpanded = pageUrls.filter((url) => /\[|\]/.test(url));
 if (unexpanded.length) throw new Error(`Dynamic routes the precache can't list: ${unexpanded.join(", ")}`);
 // Next loads this config more than once per build (build workers too); the env var keeps one id

@@ -81,7 +81,13 @@ export function getState(code: string | undefined | null): StateRules {
 export function getStateBySlug(slug: string): StateRules | undefined {
   return STATES.find((s) => s.slug === slug);
 }
-
+/**
+ * The URL segment for a state's form page, from its number: "form DL-180C" → "dl-180c", so the page
+ * is /pennsylvania/dl-180c. Only states whose form has a number and an official link get one.
+ */
+export const formSlug = (r: StateRules) => r.formName!.replace(/^form /i, "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+export const FORM_STATES: StateRules[] = STATES.filter((s) => s.formName && s.formGuide && s.certification);
+export const getStateByForm = (state: string, form: string) => FORM_STATES.find((s) => s.slug === state && formSlug(s) === form);
 
 /** Roughly how many days the hold lasts, for comparing states. */
 export const holdDays = (r: StateRules) => Math.round(r.holdMonths * 30.44) + r.holdExtraDays;
