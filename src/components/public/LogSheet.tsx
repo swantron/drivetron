@@ -1,0 +1,126 @@
+import type { ReactNode } from "react";
+import { FitToWidth } from "@/components/public/FitToWidth";
+
+/** Rows on one letter-size sheet, with room left for the totals and signatures */
+const ROWS = 16;
+
+/** A row of the filled-in example on /printable-driving-log; blank rows have none */
+export type ExampleRow = { date: string; start: string; end: string; notes: string; total: string; night: string; initials: string };
+
+/**
+ * The blank one-page practice log, shared by each state's printable log and the any-state one at
+ * /printable-driving-log. Paper on screen too, whatever the theme. Keep it to one letter page.
+ */
+export function LogSheet({
+  title,
+  subtitle,
+  fields,
+  weatherColumn = false,
+  nightColumn = true,
+  notes,
+  footer,
+  example,
+}: {
+  title: string;
+  subtitle: ReactNode;
+  /** The blanks above the table; "Page ___ of ___" is added after them */
+  fields: string[];
+  weatherColumn?: boolean;
+  nightColumn?: boolean;
+  /** The small print under the table */
+  notes: ReactNode;
+  footer: ReactNode;
+  /** Filled-in rows, for showing how a sheet is kept (shown on screen only, never printed) */
+  example?: ExampleRow[];
+}) {
+  const rows: (ExampleRow | null)[] = example ?? Array.from({ length: ROWS }, () => null);
+  const cell = "border border-black px-1 text-xs";
+  return (
+    <FitToWidth width={640} className="text-sm">
+      <header className="text-center">
+        <h2 className="text-lg font-bold uppercase tracking-wide">{title}</h2>
+        <p>{subtitle}</p>
+      </header>
+
+      <div className="mt-4 grid grid-cols-[2fr_1fr] gap-x-6 gap-y-3">
+        {[...fields, "Page ___ of ___"].map((label) =>
+          label.startsWith("Page") ? (
+            <p key={label} className="self-end">
+              {label}
+            </p>
+          ) : (
+            <div key={label} className="flex items-end gap-2">
+              <span className="whitespace-nowrap font-semibold">{label}:</span>
+              <span className="h-5 flex-1 border-b border-black" />
+            </div>
+          )
+        )}
+      </div>
+
+      <table className="mt-4 w-full table-fixed border-collapse">
+        <thead>
+          <tr className="text-left text-xs">
+            <th className="w-[13%] border border-black px-1 py-1">Date</th>
+            <th className="w-[10%] border border-black px-1 py-1">Start</th>
+            <th className="w-[10%] border border-black px-1 py-1">End</th>
+            <th className="border border-black px-1 py-1">Conditions &amp; skills practiced</th>
+            {weatherColumn && <th className="w-[9%] border border-black px-1 py-1">Bad weather</th>}
+            <th className="w-[10%] border border-black px-1 py-1">Total time</th>
+            {nightColumn && <th className="w-[10%] border border-black px-1 py-1">Night time</th>}
+            <th className="w-[12%] border border-black px-1 py-1">Supervisor initials</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr key={i} className="h-8">
+              <td className={cell}>{r?.date}</td>
+              <td className={cell}>{r?.start}</td>
+              <td className={cell}>{r?.end}</td>
+              <td className={cell}>{r?.notes}</td>
+              {weatherColumn && <td className={cell} />}
+              <td className={cell}>{r?.total}</td>
+              {nightColumn && <td className={cell}>{r?.night}</td>}
+              <td className={cell}>{r?.initials}</td>
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          {/* The example is a first page, so its running total is the page's */}
+          {["This page", "Running total"].map((label) => (
+            <tr key={label} className="h-8 font-bold">
+              <td colSpan={weatherColumn ? 5 : 4} className="border border-black px-1 text-right">
+                {label}
+              </td>
+              <td className={cell}>{example ? sum(example, "total") : null}</td>
+              {nightColumn && <td className={cell}>{example ? sum(example, "night") : null}</td>}
+              <td className="border border-black bg-gray-100" />
+            </tr>
+          ))}
+        </tfoot>
+      </table>
+
+      <p className="mt-2 text-xs">{notes}</p>
+
+      {!example && (
+        <div className="mt-8 grid grid-cols-2 gap-8 break-inside-avoid">
+          {["Parent/Guardian", "Teen Driver"].map((who) => (
+            <div key={who}>
+              <div className="h-8 border-b border-black" />
+              <p className="mt-1 text-xs">{who}</p>
+            </div>
+          ))}
+        </div>
+      )}
+      <p className="mt-4 text-center text-[10px] text-gray-600">{footer}</p>
+    </FitToWidth>
+  );
+}
+
+/** "1:05"-style times in the example, added up the way a parent would at the bottom of the page */
+function sum(rows: ExampleRow[], key: "total" | "night"): string {
+  const minutes = rows.reduce((m, r) => {
+    const [h, mm] = (r[key] || "0:00").split(":").map(Number);
+    return m + h * 60 + mm;
+  }, 0);
+  return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
+}

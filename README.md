@@ -118,6 +118,24 @@ Firestore point-in-time recovery is on (7 days of history, to the minute), plus 
 5. Workload identity: allow this repo in the `github-oidc` provider's attribute condition, and give
    `github-action-deploy@` the Firebase Rules Admin role so it can deploy `firestore.rules`.
 
+## Reminder email
+
+`sendDriveReminders` (`functions/src/reminder.ts`, scheduled daily at 10:00 Mountain) sends one email to
+the owner of a family log that has no drives 2 to 30 days after it was created, if the owner is a
+supervising adult (never a teen). `reminders/{familyId}` records that it went (server-only: no rule
+matches it), so each family gets it once. It sends through Resend as support@drivetron.app.
+
+Setup, once:
+
+1. In Resend, add the domain `drivetron.app` and put its DNS records (DKIM on `resend._domainkey`, and
+   the MX and SPF records on `send`) in Squarespace DNS. Leave the root MX and SPF alone: they're the
+   support@ forwarding. DMARC is strict (`adkim=s`), which Resend's DKIM on drivetron.app satisfies.
+2. Create an API key with sending access only, and `firebase functions:secrets:set RESEND_API_KEY`.
+3. For the first deploy set `REMINDER_TEST_TO` in `functions/.env.mt-services-swantron` to your own
+   address: every reminder goes there instead and none is recorded. Deploy
+   (`firebase deploy --only functions:sendDriveReminders`), run it from Cloud Scheduler (Force run),
+   check the emails, then empty `REMINDER_TEST_TO` and deploy again.
+
 ## Payments ("free to start")
 
 Each learner's first 10 hours are free; then a one-time unlock (`src/lib/pricing.ts`). Logs created

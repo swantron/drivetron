@@ -54,6 +54,11 @@ export function SiteFooter() {
                 When can my teen get a license?
               </Link>
             </li>
+            <li>
+              <Link href="/printable-driving-log" className="underline">
+                Printable driving log
+              </Link>
+            </li>
           </ul>
           {/* Every state's page, in two columns so the footer stays short */}
           <ul className="mt-2 columns-2 gap-x-4 text-sm">

@@ -1,10 +1,13 @@
 import { initializeApp } from "firebase-admin/app";
+import { getAuth } from "firebase-admin/auth";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { logger } from "firebase-functions";
 import { defineInt, defineSecret, defineString } from "firebase-functions/params";
 import { HttpsError, onCall, onRequest } from "firebase-functions/v2/https";
+import { onSchedule } from "firebase-functions/v2/scheduler";
 import { GoogleAuth } from "google-auth-library";
 import { handlePlayPurchase, PLAY_PACKAGE, PLAY_PRODUCT_ID, type PlayApi, type PlayPurchase, type PlayStore } from "./play.js";
+import { sendReminders, type ReminderFamily, type ReminderStore, type Send } from "./reminder.js";
 import { handleWebhook, type UnlockStore } from "./webhook.js";
 
 initializeApp();
@@ -139,5 +142,67 @@ export const verifyPlayPurchase = onCall(
       logger.error("Failed to verify Play purchase", { error: String(e) });
       throw new HttpsError("unavailable", "Try again");
     }
+  }
+);
+
+const resendKey = defineSecret("RESEND_API_KEY");
+/** When set (functions/.env), every reminder goes to this address instead, and nothing is recorded */
+const reminderTestTo = defineString("REMINDER_TEST_TO", { default: "" });
+const FROM = "Drivetron <support@drivetron.app>";
+
+/** Firestore and Auth behind the reminder's store interface. reminders/{familyId} is server-only (no rule matches it). */
+const reminderStore: ReminderStore = {
+  async familiesCreatedSince(since) {
+    const snap = await getFirestore().collection("families").where("createdAt", ">=", since).get();
+    return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<ReminderFamily, "id">) }));
+  },
+  async hasDrives(familyId) {
+    const snap = await getFirestore().collection(`families/${familyId}/drives`).limit(1).get();
+    return !snap.empty;
+  },
+  async claim(familyId) {
+    try {
+      await getFirestore().doc(`reminders/${familyId}`).create({ at: FieldValue.serverTimestamp() });
+      return true;
+    } catch (e) {
+      // ALREADY_EXISTS: this family has had its reminder
+      if ((e as { code?: number }).code === 6) return false;
+      throw e;
+    }
+  },
+  async release(familyId) {
+    await getFirestore().doc(`reminders/${familyId}`).delete();
+  },
+  async emailOf(uid) {
+    try {
+      return (await getAuth().getUser(uid)).email ?? null;
+    } catch {
+      return null;
+    }
+  },
+};
+
+/** Resend's send API; the idempotency key stops a retried request from sending twice */
+const sendWithResend: Send = async (email, idempotencyKey) => {
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      authorization: `Bearer ${resendKey.value()}`,
+      "content-type": "application/json",
+      "idempotency-key": idempotencyKey,
+    },
+    body: JSON.stringify({ from: FROM, to: [email.to], reply_to: "support@drivetron.app", subject: email.subject, text: email.text, html: email.html }),
+  });
+  if (!res.ok) throw new Error(`Resend ${res.status}: ${(await res.text()).slice(0, 300)}`);
+};
+
+/**
+ * Once a day: the one reminder email for logs with no drives 2 to 30 days after setup, to the
+ * owner if they're a supervising adult. Logic in reminder.ts.
+ */
+export const sendDriveReminders = onSchedule(
+  { schedule: "every day 10:00", timeZone: "America/Denver", region: "us-central1", secrets: [resendKey], memory: "256MiB", timeoutSeconds: 120, retryCount: 0 },
+  async () => {
+    await sendReminders(Date.now(), reminderStore, sendWithResend, logger, reminderTestTo.value() || undefined);
   }
 );

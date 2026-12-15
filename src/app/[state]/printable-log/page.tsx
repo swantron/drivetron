@@ -7,7 +7,7 @@ import { socialMeta } from "@/lib/site";
 import { PAYWALL_ON } from "@/lib/pricing";
 import { PriceLine, SiteFooter, SiteHeader, startHref } from "@/components/public/SiteChrome";
 import { PrintButton } from "@/components/public/PrintButton";
-import { FitToWidth } from "@/components/public/FitToWidth";
+import { LogSheet } from "@/components/public/LogSheet";
 
 /**
  * A free blank log per state, for parents searching "printable <state> driving log". The sheet is the
@@ -23,9 +23,6 @@ export function generateStaticParams() {
 type Props = { params: Promise<{ state: string }> };
 
 const path = (s: StateRules) => `/${s.slug}/printable-log`;
-
-/** Rows on one letter-size sheet, with room left for the totals and signatures */
-const ROWS = 16;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const s = getStateBySlug((await params).state);
@@ -112,95 +109,27 @@ export default async function PrintableLogPage({ params }: Props) {
 
         {/* The sheet: paper on screen too, whatever the theme */}
         <article className="mt-6 overflow-x-auto rounded-2xl border border-gray-300 bg-white p-4 text-black shadow-sm sm:p-6 print:mt-0 print:overflow-visible print:rounded-none print:border-0 print:p-0 print:shadow-none">
-          <FitToWidth width={640} className="text-sm">
-            <header className="text-center">
-              <h2 className="text-lg font-bold uppercase tracking-wide">{s.name} Practice Driving Log</h2>
-              <p>
+          <LogSheet
+            title={`${s.name} Practice Driving Log`}
+            subtitle={
+              <>
                 {s.noHours ? "No set number of supervised hours required" : `Required: ${requirementText(s)}`}
                 {s.noPermit ? null : `. Hold the ${s.permitName} at least ${holdText(s)}.`}
-              </p>
-            </header>
-
-            <div className="mt-4 grid grid-cols-[2fr_1fr] gap-x-6 gap-y-3">
-              {[
-                "Teen driver",
-                "Date of birth",
-                s.noPermit ? "Started practicing" : `${upperFirst(s.permitName)} issued`,
-                "Page ___ of ___",
-              ].map((label) =>
-                label.startsWith("Page") ? (
-                  <p key={label} className="self-end">
-                    {label}
-                  </p>
-                ) : (
-                  <div key={label} className="flex items-end gap-2">
-                    <span className="whitespace-nowrap font-semibold">{label}:</span>
-                    <span className="h-5 flex-1 border-b border-black" />
-                  </div>
-                )
-              )}
-            </div>
-
-            <table className="mt-4 w-full table-fixed border-collapse">
-              <thead>
-                <tr className="text-left text-xs">
-                  <th className="w-[13%] border border-black px-1 py-1">Date</th>
-                  <th className="w-[10%] border border-black px-1 py-1">Start</th>
-                  <th className="w-[10%] border border-black px-1 py-1">End</th>
-                  <th className="border border-black px-1 py-1">Conditions &amp; skills practiced</th>
-                  {weatherColumn && <th className="w-[9%] border border-black px-1 py-1">Bad weather</th>}
-                  <th className="w-[10%] border border-black px-1 py-1">Total time</th>
-                  {nightColumn && <th className="w-[10%] border border-black px-1 py-1">Night time</th>}
-                  <th className="w-[12%] border border-black px-1 py-1">Supervisor initials</th>
-                </tr>
-              </thead>
-              <tbody>
-                {Array.from({ length: ROWS }, (_, i) => (
-                  <tr key={i} className="h-8">
-                    <td className="border border-black" />
-                    <td className="border border-black" />
-                    <td className="border border-black" />
-                    <td className="border border-black" />
-                    {weatherColumn && <td className="border border-black" />}
-                    <td className="border border-black" />
-                    {nightColumn && <td className="border border-black" />}
-                    <td className="border border-black" />
-                  </tr>
-                ))}
-              </tbody>
-              <tfoot>
-                {["This page", "Running total"].map((label) => (
-                  <tr key={label} className="h-8 font-bold">
-                    <td colSpan={weatherColumn ? 5 : 4} className="border border-black px-1 text-right">
-                      {label}
-                    </td>
-                    <td className="border border-black" />
-                    {nightColumn && <td className="border border-black" />}
-                    <td className="border border-black bg-gray-100" />
-                  </tr>
-                ))}
-              </tfoot>
-            </table>
-
-            <p className="mt-2 text-xs">
-              {nightColumn && <>Night = {nightRangeText(s)}. </>}
-              {limit && <>Only up to {limit} counts toward the hours. </>}
-              {weatherColumn && <>Mark bad weather (rain, snow, fog, ice). </>}
-              Supervisor: {s.supervisor}.
-            </p>
-
-            <div className="mt-8 grid grid-cols-2 gap-8 break-inside-avoid">
-              {["Parent/Guardian", "Teen Driver"].map((who) => (
-                <div key={who}>
-                  <div className="h-8 border-b border-black" />
-                  <p className="mt-1 text-xs">{who}</p>
-                </div>
-              ))}
-            </div>
-            <p className="mt-4 text-center text-[10px] text-gray-600">
-              Blank log from drivetron.app{path(s)}. Not an official {s.name} form; confirm requirements with the state.
-            </p>
-          </FitToWidth>
+              </>
+            }
+            fields={["Teen driver", "Date of birth", s.noPermit ? "Started practicing" : `${upperFirst(s.permitName)} issued`]}
+            weatherColumn={weatherColumn}
+            nightColumn={nightColumn}
+            notes={
+              <>
+                {nightColumn && <>Night = {nightRangeText(s)}. </>}
+                {limit && <>Only up to {limit} counts toward the hours. </>}
+                {weatherColumn && <>Mark bad weather (rain, snow, fog, ice). </>}
+                Supervisor: {s.supervisor}.
+              </>
+            }
+            footer={<>Blank log from drivetron.app{path(s)}. Not an official {s.name} form; confirm requirements with the state.</>}
+          />
         </article>
 
         <section className="mt-10 rounded-2xl bg-emerald-50 p-6 print:hidden dark:bg-emerald-950">
@@ -221,6 +150,10 @@ export default async function PrintableLogPage({ params }: Props) {
             More on{" "}
             <Link href={`/${s.slug}`} className="underline">
               {s.name}&apos;s rules and official forms
+            </Link>
+            , or{" "}
+            <Link href="/printable-driving-log" className="underline">
+              printable logs for every state
             </Link>
             .
           </p>

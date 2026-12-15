@@ -37,6 +37,11 @@ export default function PrivacyPage() {
           a one-time link.
         </li>
         <li>
+          <strong>Email we send:</strong> besides sign-in links, one reminder to the adult who set up a family log if it
+          still has no drives a couple of days later, with tips for logging the first one. It&apos;s sent once at most,
+          never to a teen, and we keep only the date it was sent.
+        </li>
+        <li>
           <strong>The family log:</strong> each teen&apos;s name, date of birth, and permit date; the family&apos;s state;
           each member&apos;s display name, initials, and role; vehicle names; and invite codes.
         </li>
@@ -84,6 +89,13 @@ export default function PrivacyPage() {
             privacy policy
           </a>{" "}
           covers what it collects.
+        </li>
+        <li>
+          <strong>Resend</strong> delivers the reminder email under its{" "}
+          <a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noreferrer">
+            privacy policy
+          </a>
+          ; it receives only the email address and the message.
         </li>
         <li>
           <strong>Stripe</strong> processes unlock payments under its{" "}

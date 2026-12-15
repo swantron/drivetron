@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { STATES_BY_NAME } from "@/states";
+import { STATES_BY_NAME, holdDays, type StateRules } from "@/states";
 import { socialMeta } from "@/lib/site";
 import { PAYWALL_ON } from "@/lib/pricing";
 import { PriceLine, SiteFooter, SiteHeader, START_HREF } from "@/components/public/SiteChrome";
@@ -10,9 +10,23 @@ import { calcRules } from "@/utils/licenseDate";
 /** "When can my teen get their license?", for every state, from the same rules data as the state pages. */
 
 const PATH = "/license-date-calculator";
-const TITLE = "When can my teen get their driver's license? Date calculator by state | Drivetron";
-const DESCRIPTION =
-  "Enter your state and the learner's permit date to see the earliest date your teen can move to the next license: the permit hold period, or when the supervised hours are done at your pace, whichever is later.";
+/**
+ * States grouped by how long the permit is held, for the "if I got my permit in March, when can I get my
+ * license?" searches: most hold it about 6 months (6 months, or 180 days), some 9 or 12.
+ */
+const HOLDS: { months: number; states: StateRules[] }[] = [6, 9, 12].map((months) => ({
+  months,
+  states: STATES_BY_NAME.filter((s) => !s.noPermit && Math.abs(holdDays(s) - months * 30.44) <= 10),
+}));
+const otherHolds = STATES_BY_NAME.filter((s) => !s.noPermit && !HOLDS.some((h) => h.states.includes(s)));
+const noPermit = STATES_BY_NAME.filter((s) => s.noPermit);
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const after = (m: number, months: number) => `${MONTHS[(m + months) % 12]}${m + months >= 12 ? " next year" : ""}`;
+const names = (ss: StateRules[]) => (ss.length <= 1 ? (ss[0]?.name ?? "") : `${ss.slice(0, -1).map((s) => s.name).join(", ")} and ${ss.at(-1)!.name}`);
+
+// Searchers phrase it as the teen ("if I got my permit in March when can I get my license"), so the title does too
+const TITLE = "Got my permit: when can I get my license? Date calculator by state | Drivetron";
+const DESCRIPTION = `Got a learner's permit in March? Most states have the permit held about 6 months, so September at the earliest; in others 9 or 12 months. Enter your state and permit date for the exact date, counting the supervised hours at your pace.`;
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -42,6 +56,64 @@ export default function LicenseDateCalculatorPage() {
         <div className="mt-6">
           <LicenseDateCalculator states={STATES_BY_NAME.map(calcRules)} />
         </div>
+
+        <section className="mt-10">
+          <h2 className="text-2xl font-bold">If you got your permit in March, when can you get your license?</h2>
+          <p className="mt-2 text-gray-700 dark:text-gray-300">
+            In most states, about six months later: September. The earliest month by how long your state has the permit held, if the
+            supervised hours are done by then (the calculator above checks both):
+          </p>
+          <div className="mt-4 overflow-x-auto rounded-2xl border border-gray-200 dark:border-gray-800">
+            <table className="w-full min-w-[28rem] border-collapse bg-white text-left text-sm dark:bg-gray-900">
+              <thead className="bg-gray-50 dark:bg-gray-950">
+                <tr>
+                  <th scope="col" className="px-3 py-2">Permit issued in</th>
+                  {HOLDS.map((h) => (
+                    <th key={h.months} scope="col" className="px-3 py-2">
+                      {h.months}-month hold
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {MONTHS.map((month, m) => (
+                  <tr key={month} className="border-t border-gray-200 dark:border-gray-800">
+                    <th scope="row" className="px-3 py-1.5 font-semibold">
+                      {month}
+                    </th>
+                    {HOLDS.map((h) => (
+                      <td key={h.months} className="px-3 py-1.5">
+                        {after(m, h.months)}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <ul className="mt-4 space-y-2 text-sm text-gray-700 dark:text-gray-300">
+            {HOLDS.map((h) => (
+              <li key={h.months}>
+                <span className="font-semibold">{h.months} months:</span> {names(h.states)}.
+              </li>
+            ))}
+            {otherHolds.length > 0 && (
+              <li>
+                <span className="font-semibold">Other:</span>{" "}
+                {otherHolds.map((s) => `${s.name} (${holdDays(s)} days)`).join(", ")}.
+              </li>
+            )}
+            {noPermit.length > 0 && (
+              <li>
+                <span className="font-semibold">No learner&apos;s permit:</span> {names(noPermit)}.
+              </li>
+            )}
+          </ul>
+          <p className="mt-3 text-sm text-gray-600 dark:text-gray-400">
+            Some states count the hold in days (180 days rather than 6 months), so the date can land a few days earlier or later in the month.
+            Minimum ages also apply.
+          </p>
+        </section>
 
         <section className="mt-10 space-y-3 text-gray-700 dark:text-gray-300">
           <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100">How it&apos;s figured</h2>
