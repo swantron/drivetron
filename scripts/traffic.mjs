@@ -52,8 +52,9 @@ const ASSET = /^\/(_next|icons|\.well-known|__)\/|\.(js|css|png|jpe?g|svg|ico|we
 /** Crawlers worth naming, by user agent; anything else that says bot/crawler/spider is "other bots" */
 const BOTS = [
   // Our own traffic: the setup test pings (2026-12-08, with a ChatGPT referrer), hometron's uptime
-  // check, and the Android emulator used to test the Play app (sdk_gphone)
-  ["our own checks and tests", /drivetron-log-check|hometron-fleet-check|sdk_gphone/],
+  // check, the Android emulator used to test the Play app (sdk_gphone), and the live-site QA sweeps
+  // (drivetron-qa, 2026-12-13)
+  ["our own checks and tests", /drivetron-log-check|drivetron-qa|hometron-fleet-check|sdk_gphone/],
   // Play review: its policy checker (PlayStore-Google, plus a bare "Google" agent that fetches the same
   // pages) and its test phone, a OnePlus 8 Pro still on Chrome 90 (seen launching the app 2026-12-09)
   ["Google Play review", /PlayStore-Google|^Google$|OnePlus8Pro.*Chrome\/90\./],
@@ -66,7 +67,7 @@ const BOTS = [
   ["DuckDuckGo", /DuckDuckBot|DuckAssistBot/i],
   // Monitors and scanners, and Chrome before version 100 (2022) or iOS 13.2.3 (2019): scrapers pose
   // as old browsers, and people's browsers update themselves
-  ["other bots", /bot|crawl|spider|slurp|fetch|curl|python|headless|monitor|scanner|sitewatch|mapper|analysis|Chrome\/[1-9]\d\.|iPhone OS 13_2_3 /i],
+  ["other bots", /bot|crawl|spider|slurp|fetch|curl|python|headless|monitor|scanner|sitewatch|mapper|analysis|dataprovider|Chrome\/[1-9]\d\.|iPhone OS 13_2_3 /i],
 ];
 
 /** Referring sites grouped into the sources we care about */
