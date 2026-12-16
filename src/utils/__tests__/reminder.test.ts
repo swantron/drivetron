@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { compose, REMIND_AFTER, sendReminders, type Email, type ReminderFamily, type ReminderStore } from "../../../functions/src/reminder";
+import { compose, DRIVE_BY_DRIVE_STATES, REMIND_AFTER, sendReminders, type Email, type ReminderFamily, type ReminderStore } from "../../../functions/src/reminder";
+import { STATES } from "@/states";
 
 const NOW = 1_800_000_000_000;
 const DAY = 24 * 60 * 60 * 1000;
@@ -93,6 +94,37 @@ describe("compose", () => {
     expect(e.text).toContain("Two ways");
     expect(e.text).not.toContain("Invite");
     expect(e.text).toContain("Next time your teen drives");
+  });
+
+  it("sends paper hours to the earlier-hours fields, or to past drives where a daily or weekly limit applies", () => {
+    expect(compose(family(), "x").text).toContain("https://drivetron.app/family#earlier-hours");
+    expect(compose(family(), "x").html).toContain('<a href="https://drivetron.app/family#earlier-hours">');
+    const tx = compose(family({ state: "TX" }), "x").text;
+    expect(tx).toContain("https://drivetron.app/drives/edit");
+    expect(tx).not.toContain("earlier-hours");
+  });
+
+  it("doesn't ask for earlier hours a family already entered, or call the log empty", () => {
+    const e = compose(family({ learners: { primary: { name: "Emma Smith", prior: { totalMinutes: 2400 } } } }), "x");
+    expect(e.text).not.toContain("earlier-hours");
+    expect(e.text).not.toContain("aren't any drives");
+    expect(e.text).toContain("with the hours driven so far");
+    expect(e.text).toContain("Two ways to keep it going:");
+    // With others already invited, only the timer step is left
+    const joined = compose(
+      family({
+        learners: { primary: { name: "Emma Smith", prior: { totalMinutes: 2400 } } },
+        members: { mom: { name: "Dana", role: "supervisor" }, dad: { name: "Sam", role: "supervisor" } },
+      }),
+      "x"
+    );
+    expect(joined.text).toContain("To keep it going:");
+    expect(joined.text).toContain("1. Next time Emma drives");
+    expect(joined.text).not.toContain("2.");
+  });
+
+  it("knows the same drive-by-drive states as the app", () => {
+    expect([...DRIVE_BY_DRIVE_STATES].sort()).toEqual(STATES.filter((s) => s.countLimit).map((s) => s.code).sort());
   });
 
   it("escapes names in the HTML", () => {

@@ -22,9 +22,19 @@ export interface ReminderFamily {
   createdAt?: number;
   ownerUid?: string;
   members?: Record<string, { name?: string; role?: string }>;
-  learners?: Record<string, { name?: string }>;
+  /** `prior`: hours driven before the log, entered as totals (Family → Learners, or at setup) */
+  learners?: Record<string, { name?: string; prior?: { totalMinutes?: number } }>;
   learnerName?: string;
+  /** USPS code; missing = Montana */
+  state?: string;
 }
+
+/**
+ * States that cap what counts per day or week (`countLimit` in src/states: Texas, North Carolina),
+ * where earlier hours can't go in as a total, only as past drives. The functions package can't
+ * import the app's state rules, so reminder.test.ts checks this matches them.
+ */
+export const DRIVE_BY_DRIVE_STATES = new Set(["TX", "NC"]);
 
 export interface ReminderStore {
   /** Families created at or after `since` (epoch ms) */
@@ -64,9 +74,16 @@ export function compose(f: ReminderFamily, to: string): Email {
   const parent = first(f.members?.[f.ownerUid ?? ""]?.name);
   const teen = learnerOf(f);
   const possessive = teen === "your teens" ? "your teens'" : `${teen}'s`;
+  const byDrive = DRIVE_BY_DRIVE_STATES.has(f.state ?? "MT");
+  // Earlier hours already entered: the log isn't empty, and there's nothing to add from paper
+  const hasPrior = !byDrive && Object.values(f.learners ?? {}).some((l) => (l.prior?.totalMinutes ?? 0) > 0);
   const steps = [
     `Next time ${teen} ${teen === "your teens" ? "drive" : "drives"}, open https://drivetron.app/home and tap Start. Tap Stop when you park. It works out the night minutes from sunset and sunrise where you drove.`,
-    "Already have hours on paper? Add them as past drives: https://drivetron.app/drives/edit",
+    ...(hasPrior
+      ? []
+      : byDrive
+      ? ["Already driving? Add that driving as past drives, one date at a time: https://drivetron.app/drives/edit"]
+      : ["Already driving? Add the hours so far, as totals, on the Family tab: https://drivetron.app/family#earlier-hours"]),
     // Only while the parent is alone in the log
     ...(Object.keys(f.members ?? {}).length <= 1
       ? [`Invite ${teen} and the other parent from the Family tab, so anyone can start the timer: https://drivetron.app/family`]
@@ -75,7 +92,9 @@ export function compose(f: ReminderFamily, to: string): Email {
   const lines = [
     parent ? `Hi ${parent},` : "Hi,",
     "",
-    `You set up a Drivetron log for ${teen}, but there aren't any drives in it yet. ${steps.length === 3 ? "Three" : "Two"} ways to get it going:`,
+    hasPrior
+      ? `You set up a Drivetron log for ${teen} with the hours driven so far, but no drives are logged in it yet. ${steps.length === 1 ? "To keep it going:" : "Two ways to keep it going:"}`
+      : `You set up a Drivetron log for ${teen}, but there aren't any drives in it yet. ${steps.length === 3 ? "Three" : "Two"} ways to get it going:`,
     "",
     ...steps.map((step, i) => `${i + 1}. ${step}`),
     "",
