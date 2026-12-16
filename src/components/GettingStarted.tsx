@@ -7,14 +7,17 @@ import { usePlayApp } from "@/lib/platform";
 import { PLAY_LISTED, PLAY_URL } from "@/lib/site";
 import { card, muted } from "@/components/ui/styles";
 import { firstName } from "@/utils/learners";
+import { formatMinutes, takesPriorHours } from "@/utils/progress";
+import { countLimitText } from "@/states";
 
 /**
  * Home's checklist for a supervisor whose log has no drives yet. Most new logs are set up at home by
  * one parent, who then has to remember the app the next time the teen drives; this gets it onto the
- * phone, the family onto the log, and any hours already on paper into it. Gone after the first drive.
+ * phone, the family onto the log, and any hours already driven into it (as totals, or as past drives
+ * where the state limits what counts per day or week). Gone after the first drive.
  */
 export function GettingStarted() {
-  const { family, learner, allDrives, drivesLoaded, isSupervisor } = useFamily();
+  const { family, learner, allDrives, drivesLoaded, isSupervisor, rules } = useFamily();
   const { installed, platform, install } = useInstall();
   const playApp = usePlayApp();
   if (!family || !learner || !isSupervisor || !drivesLoaded || allDrives.length > 0 || installed === null) return null;
@@ -74,13 +77,34 @@ export function GettingStarted() {
             </>
           )}
         </Step>
-        <Step done={false}>
-          <strong>Already have hours on paper?</strong>{" "}
-          <Link href="/drives/edit" className={linkCls}>
-            Add them as past drives
-          </Link>{" "}
-          so the totals start from where {teen} is.
-        </Step>
+        {takesPriorHours(rules) ? (
+          <Step done={!!learner.prior}>
+            {learner.prior ? (
+              <>The {formatMinutes(learner.prior.totalMinutes)} {teen} drove before Drivetron are in the totals.</>
+            ) : (
+              <>
+                <strong>Already driving?</strong>{" "}
+                <Link href="/family#earlier-hours" className={linkCls}>
+                  Add the hours so far
+                </Link>{" "}
+                so the totals start from where {teen} is, or{" "}
+                <Link href="/drives/edit" className={linkCls}>
+                  add past drives
+                </Link>{" "}
+                one by one.
+              </>
+            )}
+          </Step>
+        ) : (
+          <Step done={false}>
+            <strong>Already have hours on paper?</strong>{" "}
+            <Link href="/drives/edit" className={linkCls}>
+              Add them as past drives
+            </Link>{" "}
+            so the totals start from where {teen} is. {rules.name} counts at most {countLimitText(rules)}, so each goes in on its
+            own date.
+          </Step>
+        )}
       </ol>
       <p className={muted}>This goes away once the first drive is logged.</p>
     </section>

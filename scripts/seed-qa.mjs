@@ -244,6 +244,10 @@ const PLANS = {
     for (const [ago, tag] of [[60, "Rain"], [45, "Snow"], [30, "Fog"], [15, "Ice"]]) d(ago, 13, 90, { tags: [tag, "Highway"] });
     return { permitDate: ymd(daysAgo(220)) };
   },
+  "qa-pa-prior": () => ({
+    permitDate: ymd(daysAgo(185)),
+    prior: { totalMinutes: 58 * 60, nightMinutes: 8 * 60, weatherMinutes: 3 * 60, enteredBy: "Penny Pike", enteredAt: daysAgo(1).getTime() },
+  }),
 };
 
 let total = 0;
@@ -289,7 +293,14 @@ for (const fam of QA_FAMILIES) {
   };
   const plan = PLANS[fam.id](d, { lat, lng });
 
-  const learners = { primary: { name: teen.name, dob: ymd(new Date(today.getFullYear() - 16, 3, 10)), permitDate: plan.permitDate } };
+  const learners = {
+    primary: {
+      name: teen.name,
+      dob: ymd(new Date(today.getFullYear() - 16, 3, 10)),
+      permitDate: plan.permitDate,
+      ...(plan.prior ? { prior: plan.prior } : {}),
+    },
+  };
   if (plan.second) learners.second = plan.second;
   const inviteCode = `QA${fam.id.replace(/[^a-z]/gi, "").toUpperCase()}`.padEnd(8, "X");
   await put(`families/${fam.id}`, {

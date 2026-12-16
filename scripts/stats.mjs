@@ -69,7 +69,7 @@ async function list(path, mask) {
 }
 
 // The Play review account's made-up family (scripts/seed-review.mjs) isn't a customer
-const families = (await list("families", ["createdAt", "learners", "learnerName", "state"])).filter((d) => idOf(d) !== "playReview");
+const families = (await list("families", ["createdAt", "learners", "learnerName", "state", "members"])).filter((d) => idOf(d) !== "playReview");
 const payments = await list("payments", ["amount", "currency", "livemode", "matched", "at", "familyId", "learnerId", "source"]);
 
 const now = Date.now();
@@ -98,6 +98,9 @@ for (const doc of families) {
     paywall: (f.createdAt ?? 0) >= FREE_FOREVER_BEFORE,
     learners: learnerIds.map((id) => ({ minutes: minutes[id] ?? 0, unlocked: unlocks.some((u) => idOf(u) === id) })),
     driveCount: drives.length,
+    // Hours driven before the log, entered as totals at setup or on the Family tab (2026-12-16)
+    withEarlierHours: learnerIds.some((id) => (f.learners?.[id]?.prior?.totalMinutes ?? 0) > 0),
+    members: Object.keys(f.members ?? {}).length,
     activeLast14d: now - lastDrive < 14 * DAY,
   });
 }
@@ -122,6 +125,8 @@ console.log(`  total                 ${rows.length}   (${Object.entries(byState)
 console.log(`  new, last 7 / 30 days ${rows.filter((r) => now - r.createdAt < 7 * DAY).length} / ${rows.filter((r) => now - r.createdAt < 30 * DAY).length}`);
 console.log(`  drove in last 14 days ${rows.filter((r) => r.activeLast14d).length}`);
 console.log(`  with no drives yet    ${rows.filter((r) => r.driveCount === 0).length}`);
+console.log(`  entered earlier hours ${rows.filter((r) => r.withEarlierHours).length}`);
+console.log(`  more than one member  ${rows.filter((r) => r.members > 1).length}`);
 
 console.log("\nLearners on the paywall (logs created after launch)");
 console.log(`  learners              ${paywalled.length}`);

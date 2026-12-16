@@ -19,7 +19,8 @@ Not affiliated with any state government or motor vehicle agency.
 - **Progress toward Montana's numbers.** Total and night hours, days left on the 6-month hold, pace,
   and a projected test-ready date, with a warning if that's after the learner license expires.
 - **Conditions and skills tags,** with a "not practiced yet" list.
-- **Past drives** can be entered by hand and any drive edited (including a forgotten timer).
+- **Past drives** can be entered by hand ("Save and add another" for copying a paper log in) and any drive edited (including a forgotten timer).
+- **Hours driven before the log** can go in as totals (total, night, and the state's other kinds), at setup when the permit is two weeks old or more, or on the Family tab. They count toward the state's hours, head the printed log as one "Before this log" line naming who entered them, and don't use up the free hours. Not in states that cap what counts per day or week (Texas, North Carolina), where a lump sum can't be checked: there, past drives.
 - **Printable log** laid out like the OPI practice driving log (Date / Conditions & Skills / Time /
   Initials, total, signature lines), plus a night column and the 21-1600 details.
 - **Family sharing** via invite code: parents, other authorized adults, and the learners.
@@ -65,7 +66,7 @@ the emulators or running `test:rules`, which clear them. Any other fake user: in
 ## Data
 
 ```
-families/{familyId}            learners{id: name/dob/permitDate}, vehicles{id: name}, memberUids,
+families/{familyId}            learners{id: name/dob/permitDate/prior?}, vehicles{id: name}, memberUids,
                                members{uid: name/initials/role}, inviteCode
 families/{familyId}/drives/{id} learnerId, vehicleId/vehicleName, startedAt, endedAt (null = timer running),
                                dayMinutes, nightMinutes, supervisor, tags, notes, manual, timesEdited,

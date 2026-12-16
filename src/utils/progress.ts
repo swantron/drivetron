@@ -1,4 +1,4 @@
-import type { Drive } from "@/types";
+import type { Drive, PriorHours } from "@/types";
 import { getState, type StateRules } from "@/states";
 import { isBadWeather } from "@/utils/practice";
 import { isInstructor } from "@/utils/instructors";
@@ -55,10 +55,25 @@ export function countedMinutes(
   return { totalMinutes, nightMinutes, weatherMinutes, challengingMinutes };
 }
 
+/**
+ * Whether a state takes driving done before the log as a typed-in total. Not where a daily or weekly
+ * limit applies (Texas, North Carolina): a lump sum can't be checked against it, so those hours go
+ * in drive by drive.
+ */
+export const takesPriorHours = (rules: Pick<StateRules, "countLimit">) => !rules.countLimit;
+
+/** The earlier hours that count under these rules (none where a limit applies) */
+export function countedPrior(prior: PriorHours | undefined, rules: Pick<StateRules, "countLimit">): PriorHours | null {
+  return prior && takesPriorHours(rules) && prior.totalMinutes > 0 ? prior : null;
+}
+
 export interface Progress {
-  /** Minutes that count toward the state's hours (after any daily or weekly limit) */
+  /** Minutes that count toward the state's hours (after any daily or weekly limit), earlier hours included */
   totalMinutes: number;
   nightMinutes: number;
+  /** Of totalMinutes, driven before the log and entered as totals (0 when none, or the state has a limit) */
+  priorMinutes: number;
+  priorNightMinutes: number;
   /** Driving logged beyond the state's daily or weekly limit, which doesn't count (0 without one) */
   overLimitMinutes: number;
   /** Driving with an instructor, which the state doesn't count (Illinois; else 0) */
@@ -129,7 +144,8 @@ export function computeProgress(
   drives: Drive[],
   permitDate: string,
   now: Date = new Date(),
-  rules: StateRules = getState(null)
+  rules: StateRules = getState(null),
+  priorHours?: PriorHours
 ): Progress {
   const REQUIRED_TOTAL_MINUTES = rules.totalMinutes;
   const REQUIRED_NIGHT_MINUTES = rules.nightMinutes;
@@ -140,12 +156,17 @@ export function computeProgress(
   const loggedMinutes = length(countable);
   const instructorMinutes = length(done) - loggedMinutes;
   const counted = countedMinutes(countable, rules.countLimit);
-  const { totalMinutes, nightMinutes } = counted;
-  const weatherMinutes = rules.weatherMinutes ? counted.weatherMinutes : 0;
+  // Earlier hours add to what counts; with no breakdown given, none of them are night or weather
+  const prior = countedPrior(priorHours, rules);
+  const priorMinutes = prior?.totalMinutes ?? 0;
+  const priorNightMinutes = prior?.nightMinutes ?? 0;
+  const totalMinutes = counted.totalMinutes + priorMinutes;
+  const nightMinutes = counted.nightMinutes + priorNightMinutes;
+  const weatherMinutes = rules.weatherMinutes ? counted.weatherMinutes + (prior?.weatherMinutes ?? 0) : 0;
   const totalRemaining = Math.max(0, REQUIRED_TOTAL_MINUTES - totalMinutes);
   const nightRemaining = Math.max(0, REQUIRED_NIGHT_MINUTES - nightMinutes);
   const weatherRemaining = Math.max(0, (rules.weatherMinutes ?? 0) - weatherMinutes);
-  const challengingMinutes = rules.challengingMinutes ? counted.challengingMinutes : 0;
+  const challengingMinutes = rules.challengingMinutes ? counted.challengingMinutes + (prior?.challengingMinutes ?? 0) : 0;
   const challengingRemaining = Math.max(0, (rules.challengingMinutes ?? 0) - challengingMinutes);
 
   const permit = parseLocalDate(permitDate);
@@ -153,9 +174,12 @@ export function computeProgress(
   holdDate.setDate(holdDate.getDate() + (rules.holdExtraDays ?? 0));
   const expiryDate = rules.permitValidMonths === null ? null : addMonths(permit, rules.permitValidMonths);
 
-  // Pace from the permit date (or first drive, if logging started later), at least one week.
+  // Pace from the permit date (or first drive, if logging started later), at least one week. Earlier
+  // hours were driven since the permit, so with them the pace runs from the permit date.
   const firstDrive = done.reduce((min, d) => Math.min(min, d.startedAt), Infinity);
-  const paceStart = Math.max(permit.getTime(), Number.isFinite(firstDrive) ? Math.min(firstDrive, now.getTime()) : now.getTime());
+  const paceStart = prior
+    ? Math.min(permit.getTime(), now.getTime())
+    : Math.max(permit.getTime(), Number.isFinite(firstDrive) ? Math.min(firstDrive, now.getTime()) : now.getTime());
   const historyWeeks = (now.getTime() - paceStart) / WEEK_MS;
   const weeks = Math.max(1, historyWeeks);
   const minutesPerWeek = totalMinutes / weeks;
@@ -164,7 +188,7 @@ export function computeProgress(
   let projectedHoursDate: Date | null = null;
   if (hoursDone) {
     projectedHoursDate = now;
-  } else if (minutesPerWeek > 0 && done.length >= 2) {
+  } else if (minutesPerWeek > 0 && (done.length >= 2 || prior)) {
     // Night hours can lag behind total; project whichever finishes last at the overall rate,
     // scaling night by the share of driving that has been at night so far.
     const nightShare = totalMinutes > 0 ? nightMinutes / totalMinutes : 0;
@@ -189,7 +213,9 @@ export function computeProgress(
   return {
     totalMinutes,
     nightMinutes,
-    overLimitMinutes: loggedMinutes - totalMinutes,
+    priorMinutes,
+    priorNightMinutes,
+    overLimitMinutes: loggedMinutes - counted.totalMinutes,
     instructorMinutes,
     totalRemaining,
     nightRemaining,

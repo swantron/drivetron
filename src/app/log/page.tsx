@@ -7,7 +7,7 @@ import { useExport } from "@/components/DataExport";
 import { useAndroidWebView, WEBVIEW_FILES_NOTE } from "@/lib/platform";
 import { confirmationOf, needsConfirming } from "@/utils/signoff";
 import { useFamily } from "@/components/FamilyProvider";
-import { computeProgress, formatDate, formatMinutes, parseLocalDate } from "@/utils/progress";
+import { computeProgress, formatDate, formatMinutes, initialsOf, parseLocalDate } from "@/utils/progress";
 import { card, muted, primaryBtn, secondaryBtn } from "@/components/ui/styles";
 import { syncedLate } from "@/utils/syncedLate";
 import { logInitials } from "@/utils/members";
@@ -36,10 +36,12 @@ function PrintableLog() {
   const done = drives.filter((d) => d.endedAt !== null).sort((a, b) => a.startedAt - b.startedAt);
   const unconfirmed = done.filter(needsConfirming).length;
   const confirmedLater = done.some((d) => confirmationOf(d) === "confirmed");
-  const p = computeProgress(drives, learner.permitDate, new Date(), rules);
+  const p = computeProgress(drives, learner.permitDate, new Date(), rules, learner.prior);
   // The rows show every minute driven; with a daily or weekly limit, a second total shows what counts.
-  const loggedTotal = done.reduce((s, d) => s + d.dayMinutes + d.nightMinutes, 0);
-  const loggedNight = done.reduce((s, d) => s + d.nightMinutes, 0);
+  // Earlier hours (entered as totals) head the table and add to its total
+  const prior = p.priorMinutes > 0 ? learner.prior! : null;
+  const loggedTotal = done.reduce((s, d) => s + d.dayMinutes + d.nightMinutes, 0) + p.priorMinutes;
+  const loggedNight = done.reduce((s, d) => s + d.nightMinutes, 0) + p.priorNightMinutes;
   // With one car, naming it on every row is noise
   const manyVehicles = new Set(done.map((d) => d.vehicleName).filter(Boolean)).size > 1;
   // Initials a clerk can tell apart, and a key of who's who
@@ -141,6 +143,24 @@ function PrintableLog() {
             </tr>
           </thead>
           <tbody>
+            {prior && (
+              <tr className="break-inside-avoid border-b border-gray-300 align-top dark:border-gray-700 print:border-gray-400">
+                <td className="py-1 pr-1.5 sm:pr-2">Before this log</td>
+                <td className="break-words py-1 pr-1.5 sm:pr-2">
+                  Earlier supervised driving, entered as a total by {prior.enteredBy || "a supervising adult"} on{" "}
+                  {formatDate(new Date(prior.enteredAt))}
+                  {rules.weatherMinutes && prior.weatherMinutes ? <>, {formatMinutes(prior.weatherMinutes)} of it in bad weather</> : null}
+                  {rules.challengingMinutes && prior.challengingMinutes ? (
+                    <>, {formatMinutes(prior.challengingMinutes)} of it at night or in bad weather</>
+                  ) : null}
+                </td>
+                <td className="whitespace-nowrap py-1 pr-1.5 text-right tabular-nums sm:pr-2">{formatMinutes(prior.totalMinutes)}</td>
+                <td className="whitespace-nowrap py-1 pr-1.5 text-right tabular-nums sm:pr-2">
+                  {prior.nightMinutes ? formatMinutes(prior.nightMinutes) : ""}
+                </td>
+                <td className="whitespace-nowrap py-1 text-center font-medium">{initialsOf(prior.enteredBy)}</td>
+              </tr>
+            )}
             {done.map((d) => {
               const start = new Date(d.startedAt);
               const end = new Date(d.endedAt!);
@@ -184,7 +204,7 @@ function PrintableLog() {
                 </Fragment>
               );
             })}
-            {done.length === 0 && (
+            {done.length === 0 && !prior && (
               <tr>
                 <td colSpan={5} className="py-6 text-center text-gray-500 dark:text-gray-400">
                   No drives logged yet.
@@ -195,7 +215,11 @@ function PrintableLog() {
           <tfoot>
             <tr className="border-t-2 border-black font-bold dark:border-gray-500 print:border-black">
               <td className="py-1 pr-2" colSpan={2}>
-                TOTAL TIME ({p.driveCount} {p.driveCount === 1 ? "drive" : "drives"})
+                TOTAL TIME (
+                {[(p.driveCount > 0 || !prior) && `${p.driveCount} ${p.driveCount === 1 ? "drive" : "drives"}`, prior && "earlier driving"]
+                  .filter(Boolean)
+                  .join(" and ")}
+                )
               </td>
               <td className="whitespace-nowrap py-1 pr-2 text-right tabular-nums">{formatMinutes(loggedTotal)}</td>
               <td className="whitespace-nowrap py-1 pr-2 text-right tabular-nums">{formatMinutes(loggedNight)}</td>
@@ -221,19 +245,20 @@ function PrintableLog() {
         {rules.challengingMinutes ? (
           <p className="mt-2 font-bold">
             AT NIGHT OR IN BAD WEATHER: {formatMinutes(p.challengingMinutes)}{" "}
-            <span className="font-normal">(night minutes, plus drives tagged {BAD_WEATHER.join(", ")})</span>
+            <span className="font-normal">(night minutes, plus drives tagged {BAD_WEATHER.join(", ")}{prior?.challengingMinutes ? ", plus earlier driving" : ""})</span>
           </p>
         ) : null}
         {rules.weatherMinutes ? (
           <p className="mt-2 font-bold">
             IN BAD WEATHER: {formatMinutes(p.weatherMinutes)}{" "}
-            <span className="font-normal">(drives tagged {BAD_WEATHER.join(", ")})</span>
+            <span className="font-normal">(drives tagged {BAD_WEATHER.join(", ")}{prior?.weatherMinutes ? ", plus earlier driving" : ""})</span>
           </p>
         ) : null}
 
         <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">
           Night = {nightRangeText(rules)} at the drive&apos;s location. Init. = initials of the supervising licensed adult or driving instructor
           {inits.key.length > 0 && <> ({inits.key.map((k) => `${k.label}: ${k.name}`).join("; ")})</>}.
+          {prior && <> Before this log = driving before the family started this log, as one total from their own records.</>}
           {done.some((d) => d.manual) && <> † Entered by hand after the drive, not timed live.</>}
           {done.some((d) => d.timesEdited) && <> * Times were edited after the drive was logged.</>}
           {confirmedLater && <> ✓ Confirmed by a supervising adult: logged on another phone, or supervised by a driving instructor.</>}

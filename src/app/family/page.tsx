@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { DataExport } from "@/components/DataExport";
+import { InviteCode, useShareInvite } from "@/components/InviteShare";
 import { useAuth } from "@/hooks/useAuth";
 import { useFamily } from "@/components/FamilyProvider";
 import { useToast } from "@/components/ui/Toast";
@@ -28,10 +29,13 @@ import {
   updateFamily,
 } from "@/lib/firebase/firestore";
 import { writeErrorMessage } from "@/utils/errors";
-import { STATES, STATES_BY_NAME, getState } from "@/states";
-import { driveLearnerId, firstName, learnersOf, newId } from "@/utils/learners";
+import { STATES, STATES_BY_NAME, countLimitText, getState } from "@/states";
+import { driveLearnerId, newId } from "@/utils/learners";
 import { signOut } from "@/lib/firebase/auth";
-import { formatMinutes, initialsOf } from "@/utils/progress";
+import { formatDate, formatMinutes, initialsOf, takesPriorHours } from "@/utils/progress";
+import { buildPrior, priorInputOf } from "@/utils/priorHours";
+import { PriorHoursFields } from "@/components/PriorHoursFields";
+import { nowMs } from "@/utils/time";
 import { distinctLabels, supervisorsOf } from "@/utils/members";
 import type { Family, Learner, Member } from "@/types";
 import { card, dangerBtn, input, label, muted, primaryBtn, secondaryBtn } from "@/components/ui/styles";
@@ -186,21 +190,7 @@ function LeaveFamily({ familyId, uid }: { familyId: string; uid: string }) {
 function Invite({ family, isOwner }: { family: Family; isOwner: boolean }) {
   const { showToast } = useToast();
   const [confirmRotate, setConfirmRotate] = useState(false);
-  const link = typeof window !== "undefined" ? `${window.location.origin}/setup?code=${family.inviteCode}` : "";
-
-  const share = async () => {
-    const names = learnersOf(family).map((l) => firstName(l.name)).join(" & ");
-    const text = `Join ${names ? `${names}'s` : "our"} driving log on Drivetron. Code: ${family.inviteCode}`;
-    try {
-      if (navigator.share) await navigator.share({ title: "Drivetron", text, url: link });
-      else {
-        await navigator.clipboard.writeText(`${text}\n${link}`);
-        showToast("Invite copied", "success");
-      }
-    } catch {
-      // Share sheet dismissed
-    }
-  };
+  const share = useShareInvite(family);
 
   return (
     <section className={`${card} space-y-3`}>
@@ -209,7 +199,7 @@ function Invite({ family, isOwner }: { family: Family; isOwner: boolean }) {
         Everyone on this log joins with this code: parents or guardians, other licensed adults who supervise, and the learner.
         They ask to join, and {isOwner ? "you approve" : `${family.members[family.ownerUid]?.name ?? "the person who started the log"} approves`} them on this tab.
       </p>
-      <p className="rounded-lg bg-gray-100 py-3 text-center font-mono text-2xl tracking-[0.3em] dark:bg-gray-950">{family.inviteCode}</p>
+      <InviteCode code={family.inviteCode} />
       <button className={primaryBtn} onClick={share}>
         Share invite
       </button>
@@ -334,14 +324,16 @@ function Members({ family, myUid }: { family: Family; myUid: string }) {
 }
 
 function Learners({ familyId }: { familyId: string }) {
-  const { learners, allDrives, rules, unlocks } = useFamily();
+  const { learners, learner, allDrives, rules, unlocks } = useFamily();
   const { showToast } = useToast();
   const [adding, setAdding] = useState(false);
+  // Home links to /family#earlier-hours for the learner it shows
+  const [priorLink] = useState(() => typeof window !== "undefined" && window.location.hash === "#earlier-hours");
   // Switching states changes the hours, hold and forms for everyone, so it asks first
   const [pendingState, setPendingState] = useState<string | null>(null);
   const next = pendingState ? getState(pendingState) : null;
   return (
-    <section className={`${card} space-y-3`}>
+    <section id="learners" className={`${card} scroll-mt-20 space-y-3`}>
       <h2 className="font-semibold">Learners</h2>
       <div>
         <label className={label} htmlFor="logState">State</label>
@@ -388,13 +380,14 @@ function Learners({ familyId }: { familyId: string }) {
       </div>
       {learners.map((l) => (
         <LearnerForm
-          key={`${l.id}|${l.name}|${l.dob}|${l.permitDate}`}
+          key={`${l.id}|${l.name}|${l.dob}|${l.permitDate}|${l.prior?.enteredAt ?? ""}`}
           familyId={familyId}
           id={l.id}
           initial={l}
           driveCount={allDrives.filter((d) => driveLearnerId(d) === l.id).length}
           canRemove={learners.length > 1}
           unlocked={!!unlocks?.has(l.id)}
+          openPrior={priorLink && l.id === learner?.id}
         />
       ))}
       {adding ? (
@@ -415,6 +408,7 @@ function LearnerForm({
   driveCount = 0,
   canRemove = false,
   unlocked = false,
+  openPrior = false,
   onDone,
 }: {
   familyId: string;
@@ -425,19 +419,33 @@ function LearnerForm({
   canRemove?: boolean;
   /** Has a paid unlock */
   unlocked?: boolean;
+  /** Open the earlier-hours fields and scroll to them (Home's "Already driving?" step) */
+  openPrior?: boolean;
   onDone?: () => void;
 }) {
   const { showToast } = useToast();
-  const { rules } = useFamily();
+  const { rules, me } = useFamily();
   const [name, setName] = useState(initial?.name ?? "");
   const [dob, setDob] = useState(initial?.dob ?? "");
   const [permitDate, setPermitDate] = useState(initial?.permitDate ?? new Date().toLocaleDateString("en-CA"));
+  const [initialPrior] = useState(() => priorInputOf(initial?.prior));
+  const [prior, setPrior] = useState(initialPrior);
+  // Home's "Already driving?" step links here (#earlier-hours) to open the first learner's fields
+  const [showPrior, setShowPrior] = useState(() => !!initial?.prior || openPrior);
+  const priorRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (openPrior) priorRef.current?.scrollIntoView({ block: "center" });
+  }, [openPrior]);
+  const priorChanged = JSON.stringify(prior) !== JSON.stringify(initialPrior);
   const onError = (e: Error) => showToast(writeErrorMessage(e), "error");
-  const dirty = !initial || name !== initial.name || dob !== initial.dob || permitDate !== initial.permitDate;
+  const dirty = !initial || name !== initial.name || dob !== initial.dob || permitDate !== initial.permitDate || priorChanged;
 
   const save = (e: React.FormEvent) => {
     e.preventDefault();
-    saveLearner(familyId, id ?? newId(), { name: name.trim(), dob, permitDate }, onError);
+    // Unchanged hours keep who entered them and when
+    const built = priorChanged ? buildPrior(prior, rules, me?.name ?? "", nowMs()) : { prior: initial?.prior ?? null };
+    if ("error" in built) return showToast(built.error, "error");
+    saveLearner(familyId, id ?? newId(), { name: name.trim(), dob, permitDate, ...(built.prior ? { prior: built.prior } : {}) }, onError);
     showToast(id ? "Saved" : "Learner added", "success");
     onDone?.();
   };
@@ -458,6 +466,29 @@ function LearnerForm({
           <input type="date" className={input} required value={permitDate} onChange={(e) => setPermitDate(e.target.value)} />
         </div>
       </div>
+      {takesPriorHours(rules) ? (
+        showPrior ? (
+          <div ref={priorRef} className="space-y-2 rounded-xl bg-gray-50 p-3 dark:bg-gray-950">
+            <p className="font-medium">Hours driven before the log</p>
+            <PriorHoursFields rules={rules} value={prior} onChange={setPrior} idPrefix={`prior-${id ?? "new"}`} />
+            {initial?.prior && !priorChanged && (
+              <p className={muted}>
+                Entered by {initial.prior.enteredBy || "a supervising adult"} on {formatDate(new Date(initial.prior.enteredAt))}.
+                Clear the total to remove them.
+              </p>
+            )}
+          </div>
+        ) : (
+          <button type="button" className="min-h-11 text-sm font-medium text-emerald-700 underline dark:text-emerald-400" onClick={() => setShowPrior(true)}>
+            Add hours driven before the log
+          </button>
+        )
+      ) : initial?.prior ? (
+        <p className={muted}>
+          The {formatMinutes(initial.prior.totalMinutes)} entered as earlier hours don&apos;t count in {rules.name}, which counts at most{" "}
+          {countLimitText(rules)}: add that driving as past drives instead.
+        </p>
+      ) : null}
       {id && (
         <p className={muted}>
           {driveCount === 1 ? "1 drive" : `${driveCount} drives`} logged

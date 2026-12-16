@@ -42,7 +42,8 @@ export default function PrivacyPage() {
           never to a teen, and we keep only the date it was sent.
         </li>
         <li>
-          <strong>The family log:</strong> each teen&apos;s name, date of birth, and permit date; the family&apos;s state;
+          <strong>The family log:</strong> each teen&apos;s name, date of birth, and permit date, and any hours driven before
+          the log that a parent enters as totals (with who entered them and when); the family&apos;s state;
           each member&apos;s display name, initials, and role; vehicle names; and invite codes.
         </li>
         <li>

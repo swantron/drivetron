@@ -125,4 +125,11 @@ export const QA_FAMILIES: QaFamily[] = [
     checks: "Everything done and the hold passed: the eligible banner and the DL-180C link.",
     people: trio("pad", "Penn", "Pam", "Phil", "Parker"),
   },
+  {
+    id: "qa-pa-prior",
+    state: "PA",
+    checks:
+      "Found Drivetron six months into the permit: 58 hours (8 night, 3 bad weather) entered as earlier hours and no drives yet. Home counts them and ticks the \"Already driving?\" step; the printed log opens with a \"Before this log\" line; Family → Learners shows them to edit.",
+    people: trio("pap", "Pike", "Penny", "Paul", "Poppy"),
+  },
 ];

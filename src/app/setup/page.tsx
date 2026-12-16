@@ -4,7 +4,7 @@ import { Suspense, useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { useAuth } from "@/hooks/useAuth";
-import { STATES_BY_NAME, getState, holdText } from "@/states";
+import { STATES_BY_NAME, countLimitText, getState, holdText } from "@/states";
 import { signOut } from "@/lib/firebase/auth";
 import { useFamily } from "@/components/FamilyProvider";
 import { useToast } from "@/components/ui/Toast";
@@ -16,9 +16,15 @@ import {
   subscribeToMyJoinRequest,
   withdrawJoinRequest,
 } from "@/lib/firebase/firestore";
-import { formatMinutes, initialsOf } from "@/utils/progress";
-import { card, input, label, primaryBtn, muted } from "@/components/ui/styles";
+import { formatMinutes, initialsOf, takesPriorHours } from "@/utils/progress";
+import { EMPTY_PRIOR, buildPrior } from "@/utils/priorHours";
+import { firstName } from "@/utils/learners";
+import { nowMs } from "@/utils/time";
+import { card, input, label, primaryBtn, secondaryBtn, muted } from "@/components/ui/styles";
 import { OfficialSource } from "@/components/OfficialSource";
+import { PriorHoursFields } from "@/components/PriorHoursFields";
+import { InviteCode, useShareInvite } from "@/components/InviteShare";
+import type { Family } from "@/types";
 
 export default function SetupPage() {
   return (
@@ -40,15 +46,19 @@ function Setup() {
   const { user } = useAuth();
   // A join request waiting on the owner (remembered on this device)
   const [pendingId, setPendingId] = useState<string | null>(() => (typeof window === "undefined" ? null : pendingFamilyId()));
+  // Just created a log here: show the invite before Home. Set before the write, since the family
+  // listener can see the new log before the write is acknowledged.
+  const [created, setCreated] = useState(false);
 
   useEffect(() => {
-    if (loaded && family) router.replace("/home");
-  }, [loaded, family, router]);
+    if (loaded && family && !created) router.replace("/home");
+  }, [loaded, family, created, router]);
 
   const clearPending = useCallback(() => setPendingId(null), []);
   if (pendingId && user) {
     return <Waiting familyId={pendingId} uid={user.uid} onGone={clearPending} />;
   }
+  if (created && family) return <InviteStep family={family} />;
 
   return (
     <main className="mx-auto max-w-md space-y-5 px-4 py-[max(1.5rem,env(safe-area-inset-top))]">
@@ -73,7 +83,7 @@ function Setup() {
           . Each family shares one log, so only one parent starts it.
         </p>
       )}
-      {mode === "create" ? <CreateForm /> : <JoinForm initialCode={codeParam} onRequested={setPendingId} />}
+      {mode === "create" ? <CreateForm onCreating={setCreated} /> : <JoinForm initialCode={codeParam} onRequested={setPendingId} />}
       <SignedInAs />
     </main>
   );
@@ -100,13 +110,51 @@ function SignedInAs() {
   );
 }
 
-function CreateForm() {
+/**
+ * Right after the log is made: the teen times drives on their own phone and the other parent may
+ * be the one in the car, so the log works best with them on it. A step of its own, not a checklist
+ * item on Home: every log so far that skipped it stayed with one member.
+ */
+function InviteStep({ family }: { family: Family }) {
+  const router = useRouter();
+  const share = useShareInvite(family);
+  const teen = firstName(Object.values(family.learners ?? {})[0]?.name ?? "");
+  const [shared, setShared] = useState(false);
+  return (
+    <main className="mx-auto max-w-md space-y-5 px-4 py-[max(1.5rem,env(safe-area-inset-top))]">
+      <h1 className="text-2xl font-bold">Who else drives with {teen || "your teen"}?</h1>
+      <section className={`${card} space-y-3`}>
+        <p>
+          Send the invite to {teen || "your teen"} and anyone else who supervises. {teen || "Your teen"} can time drives
+          from their own phone, and whoever is in the car can log the drive. You approve each person as they join.
+        </p>
+        <InviteCode code={family.inviteCode} />
+        <button
+          className={primaryBtn}
+          onClick={async () => {
+            await share();
+            setShared(true);
+          }}
+        >
+          Share invite
+        </button>
+        <button className={secondaryBtn} onClick={() => router.replace("/home")}>
+          {shared ? "Done" : "Skip for now"}
+        </button>
+        <p className={muted}>The code is on the Family tab too, whenever you need it.</p>
+      </section>
+    </main>
+  );
+}
+
+function CreateForm({ onCreating }: { onCreating: (creating: boolean) => void }) {
   const { user } = useAuth();
   const { showToast } = useToast();
   const [myName, setMyName] = useState(user?.displayName ?? "");
   const [learnerName, setLearnerName] = useState("");
   const [learnerDob, setLearnerDob] = useState("");
   const [permitDate, setPermitDate] = useState(() => new Date().toLocaleDateString("en-CA"));
+  const [prior, setPrior] = useState(EMPTY_PRIOR);
   const [busy, setBusy] = useState(false);
   // Preselected only when they came from that state's page (/setup?state=montana); otherwise
   // nothing, since a family that skims past the picker would get another state's rules
@@ -114,20 +162,30 @@ function CreateForm() {
   const fromPage = STATES_BY_NAME.find((st) => st.slug === params.get("state"))?.code ?? "";
   const [state, setState] = useState(fromPage);
   const rules = getState(state || undefined);
+  // Driving for a couple of weeks or more already: ask for the hours so far, so the log starts
+  // where the teen is (most families find a log partway through the permit, not on day one)
+  const [today] = useState(() => new Date().toLocaleDateString("en-CA"));
+  const daysIn = permitDate && permitDate < today ? (Date.parse(today) - Date.parse(permitDate)) / 86400000 : 0;
+  const askPrior = !!state && daysIn >= 14;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return;
+    const me = myName.trim();
+    const built = askPrior && takesPriorHours(rules) ? buildPrior(prior, rules, me, nowMs()) : { prior: null };
+    if ("error" in built) return showToast(built.error, "error");
     setBusy(true);
+    onCreating(true);
     try {
       await createFamily(user, {
-        learner: { name: learnerName.trim(), dob: learnerDob, permitDate },
+        learner: { name: learnerName.trim(), dob: learnerDob, permitDate, ...(built.prior ? { prior: built.prior } : {}) },
         state,
-        me: { name: myName.trim(), initials: initialsOf(myName) || "?", role: "supervisor" },
+        me: { name: me, initials: initialsOf(myName) || "?", role: "supervisor" },
       });
     } catch (err) {
       console.error(err);
       showToast("Couldn't create the log. Are you online?", "error");
+      onCreating(false);
       setBusy(false);
     }
   };
@@ -171,6 +229,20 @@ function CreateForm() {
           <input id="permit" type="date" className={input} required value={permitDate} onChange={(e) => setPermitDate(e.target.value)} />
         </div>
       </div>
+      {askPrior && (
+        <fieldset className="space-y-2 rounded-xl bg-gray-50 p-3 dark:bg-gray-950">
+          <legend className="sr-only">Hours already driven</legend>
+          <p className="font-medium">Already driving?{takesPriorHours(rules) && " Add the hours so far."}</p>
+          {takesPriorHours(rules) ? (
+            <PriorHoursFields rules={rules} value={prior} onChange={setPrior} idPrefix="prior" />
+          ) : (
+            <p className={muted}>
+              {rules.name} counts at most {countLimitText(rules)}, so earlier driving goes in drive by drive: after setup, use Add a
+              past drive on the Drives tab.
+            </p>
+          )}
+        </fieldset>
+      )}
       <button className={primaryBtn} disabled={busy}>
         {busy ? "Creating…" : "Create log"}
       </button>

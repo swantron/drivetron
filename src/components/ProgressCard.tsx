@@ -26,7 +26,7 @@ export function ProgressCard() {
   if (!learner) return null;
   const now = new Date();
   const runningMinutes = activeDrive ? Math.max(0, Math.floor((tick - activeDrive.startedAt) / 60000)) : 0;
-  const p = computeProgress(drives, learner.permitDate, now, rules);
+  const p = computeProgress(drives, learner.permitDate, now, rules, learner.prior);
   const REQUIRED_TOTAL_MINUTES = rules.totalMinutes;
   const REQUIRED_NIGHT_MINUTES = rules.nightMinutes;
   const holdPassed = now >= p.holdDate;
@@ -75,6 +75,9 @@ export function ProgressCard() {
         <Bar value={p.totalMinutes} max={REQUIRED_TOTAL_MINUTES} color="bg-emerald-700 dark:bg-emerald-600" />
         {runningMinutes > 0 && (
           <p className={`${muted} mt-1 text-xs`}>+{formatMinutes(runningMinutes)} from the drive in progress, once it&apos;s stopped.</p>
+        )}
+        {p.priorMinutes > 0 && (
+          <p className={`${muted} mt-1 text-xs`}>Includes {formatMinutes(p.priorMinutes)} driven before the log.</p>
         )}
       </div>
 
@@ -149,7 +152,7 @@ export function ProgressCard() {
         <div>
           <dt className={muted}>Pace</dt>
           <dd className="font-medium">
-            {p.driveCount < 2 ? "—" : `${formatMinutes(p.minutesPerWeek)} / week`}
+            {p.driveCount < 2 && !p.priorMinutes ? "—" : `${formatMinutes(p.minutesPerWeek)} / week`}
             {p.neededPace && (
               <span className="block text-xs font-normal text-gray-500 dark:text-gray-400">
                 Needs about {formatMinutes(p.neededPace.minutesPerWeek)} / week to finish{" "}
@@ -216,7 +219,7 @@ export function ProgressCard() {
 export function ReadyBanner() {
   const { learner, drives, rules } = useFamily();
   if (!learner) return null;
-  const p = computeProgress(drives, learner.permitDate, new Date(), rules);
+  const p = computeProgress(drives, learner.permitDate, new Date(), rules, learner.prior);
   if (!p.eligible) return null;
   return (
     <section className="space-y-2 rounded-2xl bg-emerald-50 p-4 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100">

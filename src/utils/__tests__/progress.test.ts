@@ -258,3 +258,43 @@ describe("instructor time (Illinois)", () => {
     expect([...countedPerDrive([own, sameDay], { instructorTimeExcluded: true, countLimit: { minutes: 120, per: "day" } })]).toEqual([[sameDay.id, 0]]);
   });
 });
+
+describe("earlier hours (entered as totals)", () => {
+  const prior = { totalMinutes: 40 * 60, nightMinutes: 6 * 60, weatherMinutes: 3 * 60, enteredBy: "Pat Doe", enteredAt: 0 };
+  const now = new Date(2026, 11, 16);
+
+  it("count toward the hours, night and bad weather", () => {
+    const pa = getState("PA");
+    const p = computeProgress([drive(new Date(2026, 11, 14, 19), 30, 30)], "2026-06-10", now, pa, prior);
+    expect(p.totalMinutes).toBe(40 * 60 + 60);
+    expect(p.nightMinutes).toBe(6 * 60 + 30);
+    expect(p.weatherMinutes).toBe(3 * 60);
+    expect(p.priorMinutes).toBe(40 * 60);
+    expect(p.driveCount).toBe(1);
+  });
+
+  it("are ignored where a daily or weekly limit applies", () => {
+    const p = computeProgress([], "2026-06-10", now, getState("TX"), prior);
+    expect(p.totalMinutes).toBe(0);
+    expect(p.priorMinutes).toBe(0);
+  });
+
+  it("finish the hours on their own", () => {
+    const p = computeProgress([], "2026-06-10", now, getState("OH"), { ...prior, totalMinutes: 50 * 60, nightMinutes: 10 * 60 });
+    expect(p.hoursDone).toBe(true);
+    expect(p.eligible).toBe(true);
+  });
+
+  it("set the pace from the permit date, with no drives yet", () => {
+    // 40 hours over the ~27 weeks since June 10
+    const p = computeProgress([], "2026-06-10", now, getState("PA"), prior);
+    expect(p.minutesPerWeek).toBeGreaterThan(80);
+    expect(p.minutesPerWeek).toBeLessThan(100);
+    expect(p.projectedHoursDate).not.toBeNull();
+  });
+
+  it("don't change the over-the-limit figure", () => {
+    const p = computeProgress([drive(new Date(2026, 11, 14, 9), 60, 0)], "2026-06-10", now, getState("OH"), prior);
+    expect(p.overLimitMinutes).toBe(0);
+  });
+});

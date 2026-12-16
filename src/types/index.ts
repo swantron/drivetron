@@ -12,6 +12,26 @@ export interface Learner {
   dob: string;
   /** YYYY-MM-DD the learner license was issued; the 6-month hold counts from here */
   permitDate: string;
+  /**
+   * Supervised driving done before the family started the log, as totals a supervising adult typed
+   * in (a family that finds Drivetron months into the permit). Only supervisors can change learner
+   * details (firestore.rules), so a learner can't pad it. It counts toward the state's hours except
+   * where a daily or weekly limit applies (Texas, North Carolina), which a lump sum can't be checked
+   * against; it doesn't use up the free hours, which are for logging in the app.
+   */
+  prior?: PriorHours;
+}
+
+export interface PriorHours {
+  totalMinutes: number;
+  nightMinutes: number;
+  /** Of the total, in bad weather (states that require some, Pennsylvania) */
+  weatherMinutes?: number;
+  /** Of the total, at night or in bad weather (Alaska) */
+  challengingMinutes?: number;
+  /** The supervising adult who entered it, and when (epoch ms), for the printed log */
+  enteredBy: string;
+  enteredAt: number;
 }
 
 export interface Vehicle {

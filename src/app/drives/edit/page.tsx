@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Suspense, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
@@ -185,9 +186,12 @@ function DriveForm({ family, drive, finished, forgot }: { family: Family; drive?
 
   const onError = (e: Error) => showToast(writeErrorMessage(e), "error");
 
+  // Entering a paper log: "Save and add another" keeps the form, with who supervised and the car
+  const [added, setAdded] = useState(0);
   const save = (e: React.FormEvent) => {
     e.preventDefault();
     if (!range || !user) return;
+    const another = !drive && (e.nativeEvent as SubmitEvent).submitter?.dataset.another === "1";
     if (timeProblem) return showToast(timeProblem, "error");
     const sup = picker.choice;
     if (!sup) return showToast("Pick who supervised, or name the instructor", "error");
@@ -237,6 +241,18 @@ function DriveForm({ family, drive, finished, forgot }: { family: Family; drive?
     else if (sup.uid === INSTRUCTOR_UID && isSupervisor && me) {
       addDrive(family.id, { ...data, signedOff: signOffFor({ ...data, id: "" }, { uid: user.uid, name: me.name, initials: me.initials }, nowMs()) }, onError);
     } else addDrive(family.id, data, onError);
+    if (another) {
+      // Same supervisor, car and times; the date, tags and notes are the next drive's own
+      setAdded((n) => n + 1);
+      setConditions([]);
+      setSkills([]);
+      setNotes("");
+      setNightOverride(null);
+      setNextDay(false);
+      showToast("Drive added. Change the date for the next one.", "success");
+      window.scrollTo({ top: 0 });
+      return;
+    }
     showToast(drive ? "Drive saved" : "Drive added", "success");
     // Editing a saved drive is reached from its view page: go back to it, showing the change
     if (drive && !finished && !forgot) router.back();
@@ -256,6 +272,15 @@ function DriveForm({ family, drive, finished, forgot }: { family: Family; drive?
       <h1 className="text-2xl font-bold">
         {finished ? (timeProblem ? "Check the times" : `Nice — ${formatMinutes(total)} logged`) : forgot ? "When did the drive end?" : drive ? (canEdit ? "Edit drive" : "Drive") : "Add a past drive"}
       </h1>
+      {added > 0 && (
+        <p className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100">
+          {added === 1 ? "1 drive" : `${added} drives`} added. Change the date and times for the next, or{" "}
+          <Link href="/drives" className="font-semibold underline">
+            see them on the Drives tab
+          </Link>
+          .
+        </p>
+      )}
       {finished && (
         <p className={muted}>
           Tag what you practiced. It helps spot what still needs work.
@@ -416,6 +441,11 @@ function DriveForm({ family, drive, finished, forgot }: { family: Family; drive?
           <button className={primaryBtn} disabled={!!timeProblem}>
             Save
           </button>
+          {!drive && isSupervisor && (
+            <button data-another="1" className={`${secondaryBtn} col-span-2`} disabled={!!timeProblem}>
+              Save and add another
+            </button>
+          )}
         </div>
       )}
       </fieldset>

@@ -91,7 +91,13 @@ export function logJson(family: Family, drives: Drive[], exportedAt: number): st
     log: {
       state: family.state ?? "MT",
       createdAt: new Date(family.createdAt).toISOString(),
-      learners: learnersOf(family).map(({ id, name, dob, permitDate }) => ({ id, name, dob, licenseIssued: permitDate })),
+      learners: learnersOf(family).map(({ id, name, dob, permitDate, prior }) => ({
+        id,
+        name,
+        dob,
+        licenseIssued: permitDate,
+        ...(prior ? { hoursBeforeLog: prior } : {}),
+      })),
       vehicles: vehiclesOf(family).map(({ id, name }) => ({ id, name })),
       people: family.memberUids
         .filter((uid) => family.members[uid])

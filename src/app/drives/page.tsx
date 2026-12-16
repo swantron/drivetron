@@ -20,7 +20,7 @@ function Drives() {
   const { learner, drives, drivesLoaded, isSupervisor, rules, locked } = useFamily();
   if (!learner) return null;
   const done = drives.filter((d) => d.endedAt !== null);
-  const p = computeProgress(drives, learner.permitDate, new Date(), rules);
+  const p = computeProgress(drives, learner.permitDate, new Date(), rules, learner.prior);
 
   // Variety the OPI fact sheet asks for: show what hasn't been practiced yet.
   const allTags = [...CONDITIONS.weather, ...CONDITIONS.road, ...SKILLS];
@@ -53,6 +53,7 @@ function Drives() {
           {p.driveCount} {p.driveCount === 1 ? "drive" : "drives"} · {formatMinutes(p.totalMinutes)} total · {formatMinutes(p.nightMinutes)} night
           {p.overLimitMinutes > 0 && <> · {formatMinutes(p.overLimitMinutes)} over the {rules.countLimit!.per === "day" ? "daily" : "weekly"} limit</>}
           {p.instructorMinutes > 0 && <> · {formatMinutes(p.instructorMinutes)} with an instructor, not counted</>}
+          {p.priorMinutes > 0 && <> · including {formatMinutes(p.priorMinutes)} driven before the log</>}
         </p>
         {!drivesLoaded ? (
           <p className="py-6 text-center text-gray-500 dark:text-gray-400">Loading…</p>
