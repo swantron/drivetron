@@ -65,9 +65,10 @@ const BOTS = [
   ["Perplexity", /Perplexity/i],
   ["Apple", /Applebot/i],
   ["DuckDuckGo", /DuckDuckBot|DuckAssistBot/i],
-  // Monitors and scanners, and Chrome before version 100 (2022) or iOS 13.2.3 (2019): scrapers pose
-  // as old browsers, and people's browsers update themselves
-  ["other bots", /bot|crawl|spider|slurp|fetch|curl|python|headless|monitor|scanner|sitewatch|mapper|analysis|dataprovider|Chrome\/[1-9]\d\.|iPhone OS 13_2_3 /i],
+  // Monitors and scanners, and Chrome before version 140 (more than a year old by late 2026) or
+  // iOS 13.2.3 (2019): scrapers pose as old browsers, and people's browsers update themselves.
+  // 2026-12-15: two whole-site sweeps as "Chrome/131.0.0.0" (robots.txt first, no referrer)
+  ["other bots", /bot|crawl|spider|slurp|fetch|curl|python|headless|monitor|scanner|sitewatch|mapper|analysis|dataprovider|Chrome\/([1-9]\d|1[0-3]\d)\.|iPhone OS 13_2_3 /i],
 ];
 
 /** Referring sites grouped into the sources we care about */
