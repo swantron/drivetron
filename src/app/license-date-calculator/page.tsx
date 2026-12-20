@@ -26,7 +26,10 @@ const names = (ss: StateRules[]) => (ss.length <= 1 ? (ss[0]?.name ?? "") : `${s
 
 // Searchers phrase it as the teen ("if I got my permit in March when can I get my license"), so the title does too
 const TITLE = "Got my permit: when can I get my license? Date calculator by state | Drivetron";
-const DESCRIPTION = `Got a learner's permit in March? Most states have the permit held about 6 months, so September at the earliest; in others 9 or 12 months. Enter your state and permit date for the exact date, counting the supervised hours at your pace.`;
+// The description used to answer the question itself ("March? September at the earliest"), and Google
+// showed it as the snippet: 407 impressions at position 6 and no clicks (week to 2026-12-18). It now
+// says what only the page can give: the date for your state and your permit date.
+const DESCRIPTION = `Pick your state and the date you got your permit to see the earliest day you can get your license, counting the permit hold and the supervised hours. All 50 states and DC.`;
 
 export const metadata: Metadata = {
   title: TITLE,

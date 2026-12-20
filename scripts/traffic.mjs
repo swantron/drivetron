@@ -58,7 +58,7 @@ const BOTS = [
   // Play review: its policy checker (PlayStore-Google, plus a bare "Google" agent that fetches the same
   // pages) and its test phone, a OnePlus 8 Pro still on Chrome 90 (seen launching the app 2026-12-09)
   ["Google Play review", /PlayStore-Google|^Google$|OnePlus8Pro.*Chrome\/90\./],
-  ["Googlebot", /Googlebot|Google-InspectionTool|GoogleOther/i],
+  ["Googlebot", /Googlebot|Google-InspectionTool|GoogleOther|Google-Lens/i],
   ["Bingbot", /bingbot|BingPreview/i],
   ["OpenAI (GPTBot, search, ChatGPT-User)", /GPTBot|OAI-SearchBot|ChatGPT-User/i],
   ["Anthropic (ClaudeBot, Claude-User)", /ClaudeBot|Claude-User|Claude-SearchBot|anthropic/i],
@@ -111,7 +111,30 @@ const print = (title, map, limit = 15) => {
   for (const [k, n] of rows) console.log(`  ${String(n).padStart(5)}  ${k}`);
 };
 
+/**
+ * Whole-site sweeps by scrapers posing as current browsers (2026-12-19/20: Chrome 149, Firefox 138
+ * and 151 reading every state page within ten minutes). A person doesn't read 15 different pages in
+ * an hour here, so one user-agent string doing that in one clock hour is counted as a sweep. Keyed on
+ * the user agent and the hour only, never the IP, so it still follows no one.
+ */
+const SWEEP_PAGES = 15;
+const sweepKey = (r) => `${r.timestamp.slice(0, 13)} ${r.userAgent ?? ""}`;
+
 const all = await requests();
+const pathsByKey = new Map();
+for (const r of all) {
+  let path;
+  try {
+    path = new URL(r.requestUrl).pathname;
+  } catch {
+    continue;
+  }
+  if (ASSET.test(path) || /\/sw\.js$/.test(r.referer ?? "")) continue;
+  const key = sweepKey(r);
+  if (!pathsByKey.has(key)) pathsByKey.set(key, new Set());
+  pathsByKey.get(key).add(path);
+}
+const isSweep = (r) => (pathsByKey.get(sweepKey(r))?.size ?? 0) >= SWEEP_PAGES;
 const sources = new Map();
 const bots = new Map();
 const pages = new Map();
@@ -146,6 +169,10 @@ for (const r of all) {
   const bot = BOTS.find(([, re]) => re.test(ua));
   if (bot) {
     tally(bots, bot[0]);
+    continue;
+  }
+  if (isSweep(r)) {
+    tally(bots, `site sweeps (one browser string, ${SWEEP_PAGES}+ pages in an hour)`);
     continue;
   }
   views++;
