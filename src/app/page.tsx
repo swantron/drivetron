@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { STATES_BY_NAME, holdText } from "@/states";
-import { socialMeta } from "@/lib/site";
+import { PLAY_LISTED, SITE_NAME, SITE_URL, socialMeta } from "@/lib/site";
 import { FREE_HOURS_TEXT, PAYWALL_ON, PRICE_LABEL } from "@/lib/pricing";
 import { formatMinutes } from "@/utils/progress";
 import { PhonePreview } from "@/components/public/PhonePreview";
@@ -37,7 +37,7 @@ const features = [
   },
   {
     title: "Ready for the license office",
-    body: "Print the log or save it as a PDF, laid out like your state's own practice log, with totals and signature lines.",
+    body: "Print the log or save it as a PDF, with totals and signature lines, to sign and bring with your state's form. Where your state has its own practice log, it's laid out the same way.",
   },
   {
     title: "Works without signal",
@@ -56,10 +56,45 @@ const steps = [
   "When the hours are done, print the log and sign your state's form.",
 ];
 
+/**
+ * Says what Drivetron is to search engines and AI assistants. A bare "drivetron" also names an
+ * electric-scooter maker, and Gemini answered with the scooters first (2026-12-20); the site had no
+ * structured data to tell the two apart. Kept to what the page itself says.
+ */
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: SITE_NAME,
+    alternateName: ["Drivetron driving log", "drivetron.app"],
+    url: `${SITE_URL}/`,
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: SITE_NAME,
+    alternateName: "Drivetron supervised driving log",
+    url: `${SITE_URL}/`,
+    description,
+    applicationCategory: "EducationalApplication",
+    operatingSystem: "Any (web browser); Android",
+    browserRequirements: "Works in any current browser and installs to the home screen",
+    audience: { "@type": "Audience", audienceType: "Parents of teen drivers with a learner's permit" },
+    ...(PLAY_LISTED ? { sameAs: ["https://play.google.com/store/apps/details?id=app.drivetron"] } : {}),
+    offers: PAYWALL_ON
+      ? [
+          { "@type": "Offer", name: `First ${FREE_HOURS_TEXT} per teen`, price: "0", priceCurrency: "USD" },
+          { "@type": "Offer", name: "Unlock per teen, one-time, no subscription", price: PRICE_LABEL.replace("$", ""), priceCurrency: "USD" },
+        ]
+      : { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  },
+];
+
 export default function LandingPage() {
   return (
     <>
       <script dangerouslySetInnerHTML={{ __html: SIGNED_IN_HINT_SCRIPT }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <LandingRedirect />
       <div className="dt-redirecting min-h-screen items-center justify-center">
         <LoadingSpinner />
