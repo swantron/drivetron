@@ -1,6 +1,9 @@
 import type { StateRules } from "./types";
 
-/** Source: West Virginia DMV "Graduated Driver's Licensing (GDL)". */
+/**
+ * Sources: West Virginia DMV "Graduated Driver's Licensing (GDL)" and the 50-Hour Certification Log for
+ * Driver's License Applicants Under Age 18 (DMV-10-GDL, rev. 09/14).
+ */
 export const westVirginia: StateRules = {
   code: "WV",
   slug: "west-virginia",
@@ -22,16 +25,20 @@ export const westVirginia: StateRules = {
   nightOffsetMinutes: 0,
   practiceNote: "West Virginia's 50 hours include 10 at night, and Level 1 driving is only from 5 a.m. to 10 p.m.",
   certification: {
-    label: "the 50-hour certification form (or a Driver Education Card)",
-    url: "https://dmv.wv.gov/graduated-drivers-licensing-gdl",
+    label: "the 50-Hour Certification Log (DMV-10-GDL)",
+    url: "https://webapps.transportation.wv.gov/TWS/WVDOTDocumentStorageMigration/PDF/Transportation/DMV/DMVFormSearch/DMV-GDL-10.pdf",
   },
+  formName: "form DMV-10-GDL",
+  // No practiceLog: DMV-10-GDL has a line per session with its location, which Drivetron doesn't keep.
   logAtTest:
-    "West Virginia doesn't ask for the log itself. A parent or legal guardian certifies the 50 hours, 10 at night, on the 50-hour certification form for the Level 2 license; a Driver Education Card can take its place.",
+    "West Virginia's DMV-10-GDL is itself a log: a line per practice session with the date, location, time period, weather, daytime and nighttime hours, and the supervising adult's initials, then a parent's or guardian's signed certification with their driver's license number. It must be presented when the teen applies for the Level 2 license; a Driver Education Card can take its place.",
   formGuide: {
-    title: "West Virginia's 50-hour certification for the Level 2 license",
+    form: { label: "WV DMV DMV-10-GDL (PDF)", url: "https://webapps.transportation.wv.gov/TWS/WVDOTDocumentStorageMigration/PDF/Transportation/DMV/DMVFormSearch/DMV-GDL-10.pdf" },
+    title: "How to fill in West Virginia's DMV-10-GDL",
     steps: [
-      "A parent or legal guardian completes the 50-hour certification form for 50 hours of driving, 10 at night. A Driver Education Card can certify it instead.",
-      "Check Drivetron's total and night hours before signing.",
+      "Each line is one practice session: the date, where (city, interstate, country road), the time period, the weather, the hours by day and by night, and the supervising adult's initials. Copy them from Drivetron's printed log, which has the date, times, weather and supervisor for every drive.",
+      "Enter the total practice hours: at least 50, 10 of them at night, with a licensed driver 21 or older.",
+      "A parent or guardian signs the certification under penalty of perjury, with their driver's license number and the teen's permit number. A Driver Education Card can certify the hours instead.",
       "The teen also needs six months on the Level 1 permit, infraction-free, and the road skills test.",
     ],
   },
@@ -56,6 +63,9 @@ export const westVirginia: StateRules = {
       ],
     },
   ],
-  sources: [{ label: "West Virginia DMV: Graduated Driver's Licensing (GDL)", url: "https://dmv.wv.gov/graduated-drivers-licensing-gdl" }],
-  verified: "2026-11-19",
+  sources: [
+    { label: "West Virginia DMV: Graduated Driver's Licensing (GDL)", url: "https://dmv.wv.gov/graduated-drivers-licensing-gdl" },
+    { label: "WV DMV: 50-Hour Certification Log (DMV-10-GDL)", url: "https://webapps.transportation.wv.gov/TWS/WVDOTDocumentStorageMigration/PDF/Transportation/DMV/DMVFormSearch/DMV-GDL-10.pdf" },
+  ],
+  verified: "2026-12-20",
 };

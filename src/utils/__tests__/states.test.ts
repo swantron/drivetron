@@ -22,7 +22,7 @@ describe("state rules", () => {
 
   it("says a form certifies the totals only where it's a one-time certification", () => {
     const totals = STATES.filter((s) => s.certifiesTotals).map((s) => s.code);
-    expect(totals.sort()).toEqual(["AL", "GA", "NJ", "PA"]);
+    expect(totals.sort()).toEqual(["AK", "AL", "AZ", "GA", "NJ", "PA", "TN", "VA", "WA"]);
     for (const s of STATES.filter((s) => s.certifiesTotals)) {
       expect([s.formName, s.certification, s.noHours, s.countLimit]).toEqual([expect.any(String), expect.anything(), undefined, undefined]);
     }

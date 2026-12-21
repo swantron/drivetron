@@ -2,7 +2,8 @@ import type { StateRules } from "./types";
 
 /**
  * Sources: Code of Virginia § 46.2-335 (learner's permits and the 45-hour certification), Virginia DMV
- * "Apply for a Learner's Permit", and DMV's "Parents in the Driver's Seat" (DMV 16).
+ * "Apply for a Learner's Permit", DMV's "Parents in the Driver's Seat" (DMV 16), and DMV's instructions
+ * for the Virginia Driver Training Certificate (DTS-B I, 07/01/2022).
  */
 export const virginia: StateRules = {
   code: "VA",
@@ -27,16 +28,20 @@ export const virginia: StateRules = {
   nightOffsetMinutes: 0,
   practiceNote: "Virginia asks for 15 of the 45 hours after sunset.",
   certification: {
-    label: "the 45-hour certification on the driver education completion certificate",
-    url: "https://law.lis.virginia.gov/vacode/46.2-335/",
+    label: "the Virginia Driver Training Certificate (DTS-B)",
+    url: "https://www.dmv.virginia.gov/sites/default/files/forms/dtsbi.pdf",
   },
+  // DTS-B I: the parent signs the Student Copy to "certify that the student has driven at least 45 hours, 15 of which occurred after sunset"
+  formName: "form DTS-B",
+  certifiesTotals: true,
   logAtTest:
-    "Virginia doesn't ask for the log itself. A parent, foster parent, or legal guardian certifies the 45 hours, 15 after sunset, on the driver education completion certificate, with their own driver's license or DMV ID number. Keep the printed log as the record behind that signature.",
+    "Virginia doesn't ask for the log itself. A parent, foster parent, or legal guardian certifies the 45 hours, 15 after sunset, on the Student Copy of the Virginia Driver Training Certificate (DTS-B) that the driver training school issues, with their own driver's license or DMV ID number. Keep the printed log as the record behind that signature.",
   formGuide: {
-    title: "Virginia's 45-hour parent certification",
+    form: { label: "Virginia DMV: DTS-B instructions (PDF)", url: "https://www.dmv.virginia.gov/sites/default/files/forms/dtsbi.pdf" },
+    title: "How to fill in Virginia's DTS-B 45-hour certification",
     steps: [
       "A parent, foster parent, or legal guardian certifies that the teen drove at least 45 hours, 15 after sunset, while holding the learner's permit.",
-      "The certification is on the driver education completion certificate, and it includes the certifying parent's driver's license or DMV ID card number. Under the law, a false certification can be prosecuted.",
+      "The certification is on the Student Copy of the DTS-B, the Virginia Driver Training Certificate the driver training school issues when the course is done, and it includes the certifying parent's driver's license or DMV ID card number. Under the law, a false certification can be prosecuted.",
       "Drivetron's printed log shows the total and the after-sunset hours to check before signing.",
     ],
   },
@@ -63,7 +68,8 @@ export const virginia: StateRules = {
   sources: [
     { label: "Code of Virginia § 46.2-335: Learner's permits; certification required", url: "https://law.lis.virginia.gov/vacode/46.2-335/" },
     { label: "Virginia DMV: Apply for a Learner's Permit", url: "https://www.dmv.virginia.gov/licenses-ids/learners/apply" },
+    { label: "Virginia DMV: Driver Training Certificate (DTS-B) instructions", url: "https://www.dmv.virginia.gov/sites/default/files/forms/dtsbi.pdf" },
     { label: "Virginia DMV 16: Parents in the Driver's Seat", url: "https://www.dmv.virginia.gov/sites/default/files/dmv16.pdf" },
   ],
-  verified: "2026-11-18",
+  verified: "2026-12-20",
 };

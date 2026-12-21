@@ -2,7 +2,7 @@ import type { StateRules } from "./types";
 
 /**
  * Sources: ADOT MVD "Teen Driver Guide to Class G Permit and License" and Arizona Revised Statutes
- * 28-3174 (Class G licenses).
+ * 28-3174 (Class G licenses), and MVD's Driving Practice Certificate (96-0223, R07/25).
  */
 export const arizona: StateRules = {
   code: "AZ",
@@ -26,18 +26,22 @@ export const arizona: StateRules = {
   practiceNote:
     "Arizona's 30 hours (10 at night) are one of three routes: 20 hours (6 at night) with a defensive driving or traffic survival school course, or an approved driver education program instead of the hours and road test.",
   certification: {
-    label: "the parent's written certification of 30 hours (A.R.S. 28-3174)",
-    url: "https://www.azleg.gov/ars/28/03174.htm",
+    label: "the Driving Practice Certificate (96-0223)",
+    url: "https://apps.azdot.gov/files/mvd/mvd-forms-lib/96-0223.pdf",
   },
+  // 96-0223: "I certify that The applicant completed at least 30 hours of supervised driving practice, including at least 10 hours at night"
+  formName: "form 96-0223",
+  certifiesTotals: true,
   logAtTest:
-    "Arizona doesn't ask for the log itself. A custodial parent or guardian certifies the 30 hours, 10 at night, in writing to MVD with the license application. Teens who finish an approved driver education program skip the hours and the road test. Keep the printed log as the record behind the certification.",
+    "Arizona doesn't ask for the log itself. A custodial parent or guardian certifies the 30 hours, 10 at night, on MVD's Driving Practice Certificate (96-0223), signed before an MVD agent or a notary. Teens who finish an approved driver education program skip the hours and the road test. Keep the printed log as the record behind the certification.",
   formGuide: {
-    title: "Arizona's supervised driving certification for the Class G license",
+    form: { label: "Arizona MVD 96-0223 (PDF)", url: "https://apps.azdot.gov/files/mvd/mvd-forms-lib/96-0223.pdf" },
+    title: "How to fill in Arizona's 96-0223 Driving Practice Certificate",
     steps: [
-      "Without a driver education program, a custodial parent or guardian certifies in writing at least 30 hours of supervised practice, 10 at night, and the teen takes the road test.",
-      "With a course from a defensive driving school or traffic survival school, the certification is for 20 hours, 6 at night, and the road test is still required.",
-      "An MVD-approved driver education program (high school or private) replaces both the hours and the road test.",
-      "Parent signatures on the application are witnessed by an MVD agent or a notary, and are required again for the license.",
+      "The 96-0223 has three boxes; a parent or guardian checks the one that applies. Without a driver education program, it's the first: at least 30 hours of supervised practice, 10 at night, and the teen takes the road test.",
+      "With a course from a defensive driving school or traffic survival school approved by the Arizona Supreme Court, the second box certifies 20 hours, 6 at night, and the road test is still required.",
+      "The third box is for a high school or authorized third-party driver education program, which replaces both the hours and the road test.",
+      "The parent or guardian signs before an MVD agent or a notary.",
     ],
   },
   notAffiliatedWith: "the State of Arizona or the Arizona Department of Transportation Motor Vehicle Division (MVD)",
@@ -67,6 +71,7 @@ export const arizona: StateRules = {
       url: "https://azdot.gov/mvd/services/driver-services/teen-drivers/permit-and-license-requirements",
     },
     { label: "A.R.S. 28-3174: Class G driver licenses; restrictions", url: "https://www.azleg.gov/ars/28/03174.htm" },
+    { label: "ADOT MVD: Driving Practice Certificate (96-0223)", url: "https://apps.azdot.gov/files/mvd/mvd-forms-lib/96-0223.pdf" },
   ],
-  verified: "2026-11-19",
+  verified: "2026-12-20",
 };

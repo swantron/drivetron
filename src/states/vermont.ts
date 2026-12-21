@@ -1,6 +1,6 @@
 import type { StateRules } from "./types";
 
-/** Source: 23 V.S.A. §607 (junior operator's license). */
+/** Sources: 23 V.S.A. §607 (junior operator's license) and the DMV's Driving Practice Log Sheet (VN-210, 07/2019). */
 export const vermont: StateRules = {
   code: "VT",
   slug: "vermont",
@@ -17,20 +17,26 @@ export const vermont: StateRules = {
   // §607(a)(3)(B): a licensed parent or guardian, a driver education instructor, or a licensed person 25 or older, in the front passenger seat
   supervisor:
     "a licensed parent or guardian, a licensed or certified driver education instructor, or another licensed driver 25 or older, in the front passenger seat",
-  // §607 doesn't say when "nighttime" starts.
-  nightDefinition: null,
-  nightOffsetMinutes: 0,
+  // VN-210: "Nighttime driving is defined as driving during the period of 30 minutes after sunset, to 30 minutes before sunrise."
+  nightDefinition:
+    "Vermont's Driving Practice Log Sheet (VN-210) defines nighttime driving as from 30 minutes after sunset to 30 minutes before sunrise. Drivetron uses those times at the drive's location.",
+  nightOffsetMinutes: 30,
   practiceNote: "Vermont's 40 hours include 10 at night, over at least a year on the permit.",
   certification: {
-    label: "the DMV's 40-hour practice certification (23 V.S.A. §607)",
-    url: "https://legislature.vermont.gov/statutes/section/23/009/00607",
+    label: "the Driving Practice Log Sheet (VN-210)",
+    url: "https://dmv.vermont.gov/sites/dmv/files/documents/VN-210-Driving_Practice_Log_Sheet.pdf",
   },
+  formName: "form VN-210",
+  // No practiceLog: VN-210 has a line per session with the skills practiced and the provider's initials, laid out differently.
   logAtTest:
-    "Vermont requires a DMV form, certified by the teen's licensed parent or guardian, a driver education instructor, or a licensed person 25 or older, showing at least 40 hours of practice, 10 at night. Copy the totals from Drivetron's printed log.",
+    "Vermont's Driving Practice Log Sheet (VN-210) is itself a log: a line per session with the date, time of day, skills practiced, driving environment, duration, and the initials of whoever supervised, then a parent's or guardian's signed certification of at least 40 hours, 10 at night, with their license number. It's submitted to the DMV when the teen applies for the junior license. A printed RoadReady log can take its place.",
   formGuide: {
-    title: "Vermont's 40-hour practice certification for the junior license",
+    form: { label: "Vermont DMV VN-210 (PDF)", url: "https://dmv.vermont.gov/sites/dmv/files/documents/VN-210-Driving_Practice_Log_Sheet.pdf" },
+    title: "How to fill in Vermont's VN-210 Driving Practice Log Sheet",
     steps: [
-      "On the DMV's form, a licensed parent or guardian, a driver education instructor, or a licensed person 25 or older certifies at least 40 hours of practice, 10 at night.",
+      "Each line of the VN-210 is one session: the date, the time of day, the skills practiced, the driving environment, how long it lasted, and the supervisor's initials. Copy the dates, times, and lengths from Drivetron's printed log.",
+      "Add the grand total of practice time on page 4. A parent or guardian answers whether the teen has any driving convictions and certifies at least 40 hours, 10 at night, then signs with their license number.",
+      "Night on the VN-210 runs from 30 minutes after sunset to 30 minutes before sunrise, so Drivetron counts a narrower night window for Vermont than sunset to sunrise.",
       "All the hours must be with one of those people riding in the front passenger seat. Drivetron's printed log shows who supervised each drive.",
       "The teen also needs a year on the permit and six months with no permit suspension, revocation, or recall.",
     ],
@@ -53,6 +59,9 @@ export const vermont: StateRules = {
       ],
     },
   ],
-  sources: [{ label: "23 V.S.A. §607: Junior operator's license", url: "https://legislature.vermont.gov/statutes/section/23/009/00607" }],
-  verified: "2026-11-19",
+  sources: [
+    { label: "23 V.S.A. §607: Junior operator's license", url: "https://legislature.vermont.gov/statutes/section/23/009/00607" },
+    { label: "Vermont DMV: Driving Practice Log Sheet (VN-210)", url: "https://dmv.vermont.gov/sites/dmv/files/documents/VN-210-Driving_Practice_Log_Sheet.pdf" },
+  ],
+  verified: "2026-12-20",
 };

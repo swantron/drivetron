@@ -2,7 +2,8 @@ import type { StateRules } from "./types";
 
 /**
  * Sources: Tennessee Department of Safety and Homeland Security "Teen/Graduated Driver License" and
- * "Types of Issued Licenses" pages, and the Certification of 50 Hours Behind the Wheel Driving Experience.
+ * "Types of Issued Licenses" pages, and the Certification of 50 Hours Behind the Wheel Driving Experience
+ * (SF-1256, rev. 02/13).
  */
 export const tennessee: StateRules = {
   code: "TN",
@@ -24,14 +25,16 @@ export const tennessee: StateRules = {
   nightOffsetMinutes: 0,
   practiceNote: "Tennessee's 50 hours include 10 at night, and learners can't drive from 10 p.m. to 6 a.m.",
   certification: {
-    label: "the Certification of 50 Hours Behind the Wheel Driving Experience",
+    label: "the Certification of 50 Hours Behind the Wheel Driving Experience (SF-1256)",
     url: "https://www.tn.gov/content/dam/tn/safety/documents/gdl50hrcertificate.pdf",
   },
+  formName: "form SF-1256",
+  certifiesTotals: true,
   logAtTest:
-    "Tennessee doesn't ask for the log itself. A parent, guardian, or licensed driving instructor signs the Certification of 50 Hours Behind the Wheel Driving Experience, with their driver license number. Keep the printed log as the record behind that signature.",
+    "Tennessee doesn't ask for the log itself. A parent, guardian, or licensed driving instructor signs the Certification of 50 Hours Behind the Wheel Driving Experience (form SF-1256), with their driver license number. Keep the printed log as the record behind that signature.",
   formGuide: {
-    form: { label: "Tennessee 50-hour certification (PDF)", url: "https://www.tn.gov/content/dam/tn/safety/documents/gdl50hrcertificate.pdf" },
-    title: "How to fill in Tennessee's Certification of 50 Hours Behind the Wheel Driving Experience",
+    form: { label: "Tennessee SF-1256 (PDF)", url: "https://www.tn.gov/content/dam/tn/safety/documents/gdl50hrcertificate.pdf" },
+    title: "How to fill in Tennessee's SF-1256, the Certification of 50 Hours Behind the Wheel Driving Experience",
     steps: [
       "The form asks for the permit holder's name, Tennessee permit number, and address, and the certifying parent's, guardian's, or licensed instructor's name, driver license number, and address.",
       "The signer affirms the teen has completed 50 hours of behind-the-wheel driving, at least 10 at night, and gives their relationship to the teen. Drivetron's printed log shows both totals.",
@@ -71,5 +74,5 @@ export const tennessee: StateRules = {
       url: "https://www.tn.gov/content/dam/tn/safety/documents/gdl50hrcertificate.pdf",
     },
   ],
-  verified: "2026-11-19",
+  verified: "2026-12-20",
 };

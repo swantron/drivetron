@@ -1,6 +1,9 @@
 import type { StateRules } from "./types";
 
-/** Sources: Maine Revised Statutes Title 29-A §1304 (learner's permits) and §1311 (intermediate license). */
+/**
+ * Sources: Maine Revised Statutes Title 29-A §1304 (learner's permits) and §1311 (intermediate license), and
+ * the BMV Driving Log with its Certification of Driving Time (MVE-21, rev. 5/22).
+ */
 export const maine: StateRules = {
   code: "ME",
   slug: "maine",
@@ -22,17 +25,21 @@ export const maine: StateRules = {
   nightOffsetMinutes: 0,
   practiceNote: "Maine asks for 70 hours, including 10 at night.",
   certification: {
-    label: "the parent's driving log certification (29-A §1304)",
-    url: "https://legislature.maine.gov/statutes/29-A/title29-Asec1304.html",
+    label: "the Driving Log and Certification of Driving Time (MVE-21)",
+    url: "https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/MVE-21%20Permittee%20Driving%20Log%20Rev%205-22.pdf",
   },
+  formName: "form MVE-21",
+  // No practiceLog: MVE-21 asks for each supervising driver's age and license number on every line, which Drivetron doesn't keep.
   logAtTest:
-    "Maine requires a parent, stepparent, or guardian to certify the 70 hours, 10 at night, on a form prescribed by the Secretary of State. If the certifier wasn't the main supervising driver, they also give the name and address of the licensed driver who rode along for most of the 70 hours.",
+    "Maine's MVE-21 is itself a log: a line per drive with the date and time, the hours and after-dark hours, and the supervising driver's name, age, and license number, then a parent's, stepparent's, guardian's, or spouse's signed certification of the 70 hours, 10 after dark. It's mailed to the BMV to schedule the road test.",
   formGuide: {
-    title: "Maine's 70-hour driving log certification",
+    form: { label: "Maine BMV MVE-21 Driving Log (PDF)", url: "https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/MVE-21%20Permittee%20Driving%20Log%20Rev%205-22.pdf" },
+    title: "How to fill in Maine's MVE-21 driving log",
     steps: [
-      "A parent, stepparent, or guardian certifies on the Secretary of State's form that the teen drove at least 70 hours, 10 at night, with a parent, guardian, or licensed driver 20 or older.",
+      "Each line of the MVE-21 is one drive: the date and time, the driving hours and after-dark hours, and the supervising driver's name, age, and license number. Copy the dates, times, and hours from Drivetron's printed log.",
+      "Add up the total and night hours at the bottom, then a parent, stepparent, guardian, or spouse signs the certification that the teen drove at least 70 hours, 10 after dark, with a licensed driver 20 or older.",
       "If the person certifying wasn't the main supervising driver, they add the name and address of the licensed driver who accompanied the teen for most of the 70 hours. Drivetron's printed log shows who supervised each drive.",
-      "The teen can apply for the license six months after the permit was issued.",
+      "The teen can apply for the road test six months after the permit was issued, by mailing the log to the BMV. Keep a copy.",
     ],
   },
   notAffiliatedWith: "the State of Maine or the Maine Bureau of Motor Vehicles (BMV)",
@@ -59,6 +66,7 @@ export const maine: StateRules = {
   sources: [
     { label: "Maine 29-A §1304: Learner's permits", url: "https://legislature.maine.gov/statutes/29-A/title29-Asec1304.html" },
     { label: "Maine 29-A §1311: Intermediate license", url: "https://legislature.maine.gov/statutes/29-A/title29-Asec1311.html" },
+    { label: "Maine BMV: Driving Log (MVE-21)", url: "https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/MVE-21%20Permittee%20Driving%20Log%20Rev%205-22.pdf" },
   ],
-  verified: "2026-11-19",
+  verified: "2026-12-20",
 };

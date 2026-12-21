@@ -2,7 +2,7 @@ import type { StateRules } from "./types";
 
 /**
  * Sources: Maryland MVA "Learner's Permit" and "Provisional Driver's License" pages, and the Rookie
- * Driver Manual (practice guide with the skills log and certification page).
+ * Driver Manual (RD-006, October 2026 edition: practice guide with the skills log and certification page).
  */
 export const maryland: StateRules = {
   code: "MD",
@@ -25,13 +25,15 @@ export const maryland: StateRules = {
   nightOffsetMinutes: -30,
   practiceNote: "Maryland's Rookie Driver Manual works through practice lessons, from basic control up to highway and night driving.",
   certification: {
-    label: "the Rookie Driver Manual's skills log and certification page",
+    label: "the Rookie Driver Manual (RD-006), with its skills log and certification page",
     url: "https://mva.maryland.gov/media/152",
   },
+  // The manual's number, printed on its cover ("RD-006 (10/26)"); its "Certification for Rookie Drivers" page certifies the 60 hours, 10 at night
+  formName: "form RD-006",
   logAtTest:
     "Maryland's Rookie Driver Manual, issued with every learner's permit, has a practice skills log and a certification page. Bring both, signed, with the learner's permit when the teen takes the driving test.",
   formGuide: {
-    form: { label: "MVA Rookie Driver Manual (PDF)", url: "https://mva.maryland.gov/media/152" },
+    form: { label: "MVA Rookie Driver Manual, RD-006 (PDF)", url: "https://mva.maryland.gov/media/152" },
     title: "Maryland's Rookie Driver skills log and certification page",
     steps: [
       "The Rookie Driver Manual comes with every learner's permit. Its log tracks the 60 practice hours, 10 at night; copy each drive from Drivetron.",
@@ -69,5 +71,5 @@ export const maryland: StateRules = {
     },
     { label: "Maryland MVA: Rookie Driver Manual", url: "https://mva.maryland.gov/media/152" },
   ],
-  verified: "2026-11-19",
+  verified: "2026-12-20",
 };

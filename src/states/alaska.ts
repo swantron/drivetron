@@ -1,6 +1,9 @@
 import type { StateRules } from "./types";
 
-/** Sources: Alaska Statutes 28.15.051 (instruction permits), 28.15.055 (provisional license) and 28.15.057. */
+/**
+ * Sources: Alaska Statutes 28.15.051 (instruction permits), 28.15.055 (provisional license) and 28.15.057,
+ * and DMV Form 433 (Parent/Guardian Consent for a Minor, rev. 08/28/2018).
+ */
 export const alaska: StateRules = {
   code: "AK",
   slug: "alaska",
@@ -25,16 +28,22 @@ export const alaska: StateRules = {
   practiceNote:
     "Alaska's 40 hours include 10 in challenging conditions: at night, or in bad weather. Tag a drive Rain, Snow, Ice, Fog or Wind and all of it counts.",
   certification: {
-    label: "the parent's proof of 40 hours (AS 28.15.055)",
-    url: "https://www.akleg.gov/basis/statutes.asp#28.15.055",
+    label: "the Parent/Guardian Consent for a Minor (Form 433)",
+    url: "https://dmv.alaska.gov/media/cuebehop/433.pdf",
   },
+  // Form 433: "I certify that the applicant has had at least 10 hours of driving experience in inclement weather
+  // (snow, ice, rain, darkness, etc.) for a total of 40 hours driving experience."
+  formName: "form 433",
+  certifiesTotals: true,
   logAtTest:
-    "Alaska asks a parent, legal guardian, or employer to give DMV proof of at least 40 hours of driving, including 10 in challenging conditions such as bad weather and night driving. Drivetron's printed log shows both totals.",
+    "Alaska doesn't ask for the log itself. For the provisional license, a parent or legal guardian certifies on Form 433, the Parent/Guardian Consent for a Minor, that the teen has had 40 hours of driving, 10 of them in inclement weather or darkness, and signs it before a notary or a DMV representative. Drivetron's printed log shows both totals.",
   formGuide: {
-    title: "Alaska's 40-hour proof for the provisional license",
+    form: { label: "Alaska DMV Form 433 (PDF)", url: "https://dmv.alaska.gov/media/cuebehop/433.pdf" },
+    title: "How to fill in Alaska's Form 433 for the provisional license",
     steps: [
-      "A parent, legal guardian, or employer provides DMV proof that the teen has at least 40 hours of driving experience.",
+      "Form 433 is the Parent/Guardian Consent for a Minor. For the provisional license, the parent or legal guardian checks Provisional Driver's License and certifies that the teen has at least 40 hours of driving experience.",
       "At least 10 of them must be in progressively challenging conditions, such as bad weather and night driving. Drivetron counts night minutes plus whole drives tagged with bad weather toward them.",
+      "The parent also gives their driver's license number and relationship to the teen, and signs before a notary or a DMV representative. Signing also takes on financial responsibility for the teen's driving until 18.",
       "The teen also needs six months on the instruction permit and no traffic convictions in the six months before applying.",
     ],
   },
@@ -63,6 +72,7 @@ export const alaska: StateRules = {
   ],
   sources: [
     { label: "Alaska Statutes 28.15.051, 28.15.055 and 28.15.057", url: "https://www.akleg.gov/basis/statutes.asp#28.15.055" },
+    { label: "Alaska DMV: Parent/Guardian Consent for a Minor (Form 433, rev. 08/28/2018)", url: "https://dmv.alaska.gov/media/cuebehop/433.pdf" },
   ],
-  verified: "2026-11-19",
+  verified: "2026-12-20",
 };
