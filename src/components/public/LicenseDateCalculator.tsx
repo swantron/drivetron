@@ -5,6 +5,7 @@ import { useState } from "react";
 import { holdText, requirementText, upperFirst } from "@/states/text";
 import { formatDate, parseLocalDate } from "@/utils/dates";
 import { licenseDate, type CalcRules } from "@/utils/licenseDate";
+import { startHref } from "@/lib/start";
 
 const field =
   "w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-base dark:border-gray-700 dark:bg-gray-950";
@@ -101,6 +102,22 @@ export function LicenseDateCalculator({ states }: { states: CalcRules[] }) {
                 </Link>
               )}
             </p>
+            {/* The moment the date is on screen is when a log is worth starting, so the link is here and carries
+                what was typed (setup fills in the state, permit date and hours so far). No prefetch: the
+                traffic report counts taps by their /login.txt fetch. */}
+            <div className="mt-4 border-t border-gray-200 pt-4 dark:border-gray-800">
+              <Link
+                href={startHref(s.slug, { permit, hours: Number(done) || 0 })}
+                prefetch={false}
+                className="inline-block rounded-xl bg-emerald-700 px-5 py-3 font-semibold text-white shadow-sm active:bg-emerald-800"
+              >
+                {s.noHours ? `Start a ${s.name} practice log` : r.hoursLeft > 0 ? `Log the ${r.hoursLeft} hours left` : `Start your ${s.name} log`}
+              </Link>
+              <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
+                Free to start, with this {s.noPermit ? "start date" : `${s.permitName} date`} filled in. Each drive you log moves this date to your
+                real pace.
+              </p>
+            </div>
           </>
         )}
       </div>

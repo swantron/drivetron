@@ -96,7 +96,7 @@ export default function PrintableDrivingLogPage() {
           </PrintButton>
           <p className="mt-4 text-gray-700 dark:text-gray-300">
             Rather not fill it in by hand?{" "}
-            <Link href={START_HREF} className="font-semibold text-emerald-700 underline dark:text-emerald-400">
+            <Link href={START_HREF} prefetch={false} className="font-semibold text-emerald-700 underline dark:text-emerald-400">
               Drivetron keeps this log on your phone
             </Link>
             , adds up the totals, and prints it filled in.
@@ -159,7 +159,7 @@ export default function PrintableDrivingLogPage() {
               prints filled in, ready to sign.
             </p>
             <Link
-              href={START_HREF}
+              href={START_HREF} prefetch={false}
               className="mt-4 inline-block rounded-xl bg-emerald-700 px-5 py-3 font-semibold text-white shadow-sm active:bg-emerald-800"
             >
               {PAYWALL_ON ? "Start your log free" : "Start your free log"}

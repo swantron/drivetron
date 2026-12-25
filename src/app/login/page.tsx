@@ -6,7 +6,9 @@ import Link from "next/link";
 import { useAuth } from "@/hooks/useAuth";
 import { LoginButton } from "@/components/auth/LoginButton";
 import { EmailLinkSignIn } from "@/components/auth/EmailLinkSignIn";
-import { muted } from "@/components/ui/styles";
+import { muted, primaryBtn } from "@/components/ui/styles";
+import { startWithoutAccount } from "@/lib/firebase/auth";
+import { useToast } from "@/components/ui/Toast";
 import { safeNext } from "@/utils/safeNext";
 import { useAndroidWebView, usePlayApp } from "@/lib/platform";
 import { FREE_HOURS_TEXT, PAYWALL_ON, PRICE_LABEL } from "@/lib/pricing";
@@ -28,20 +30,79 @@ export default function LoginPage() {
 }
 
 function Login() {
-  const { user, loading } = useAuth();
+  const { user, loading, anonymous } = useAuth();
   const router = useRouter();
   const params = useSearchParams();
   const next = safeNext(params.get("next"), typeof window === "undefined" ? undefined : window.location.origin);
   // "/" is the public landing page; after signing in, the app lives at /home
   const dest = next === "/" ? "/home" : next;
+  // Saving a log started without an account (SaveLog.tsx): stay here while anonymous, so Google or the
+  // emailed link can be linked to the same account; once it's linked, go back
+  const saving = params.get("save") === "1" && anonymous;
 
   useEffect(() => {
-    if (!loading && user) router.replace(dest);
-  }, [user, loading, router, dest]);
+    if (!loading && user && !saving) router.replace(dest);
+  }, [user, loading, saving, router, dest]);
 
   const intent = useIntent(dest);
   const playApp = usePlayApp();
   const webView = useAndroidWebView();
+  const { showToast } = useToast();
+  const [starting, setStarting] = useState(false);
+  // Starting a log, not signed in: it can begin right away, with an anonymous account saved later.
+  // Not for joining a family, whose owner needs to see who's asking.
+  const offerStartNow = !!intent?.starting && !user;
+  const startNow = async () => {
+    setStarting(true);
+    try {
+      await startWithoutAccount();
+      // The redirect above runs once the auth state changes
+    } catch (e) {
+      console.error("Anonymous start failed:", e);
+      showToast("That didn't work. Check your connection, or sign in instead.", "error");
+      setStarting(false);
+    }
+  };
+
+  // Until auth has restored, an unsaved log's anonymous user isn't known yet: rendering the sign-in form
+  // now and the save form a moment later would finish a returning save link twice
+  if (loading) return <main className="min-h-screen" />;
+
+  if (saving) {
+    return (
+      <main className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center gap-6 px-6 text-center">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/icons/icon.svg" alt="" className="h-20 w-20" />
+        <div>
+          <h1 className="text-3xl font-bold text-balance">Save your log</h1>
+          <p className="mt-2 text-gray-600 dark:text-gray-400">
+            Sign in with Google or email. Everything logged so far stays as it is, now kept in your account and on any phone you
+            sign in on.
+          </p>
+        </div>
+        {!webView && <LoginButton />}
+        <EmailLinkSignIn
+          continueUrl={
+            typeof window === "undefined"
+              ? ""
+              : `${window.location.origin}/login?save=1&next=${encodeURIComponent(dest)}${playApp ? "&source=play" : ""}`
+          }
+          startOpen={webView}
+        />
+        <p className={`${muted} max-w-xs`}>
+          By signing in you agree to the{" "}
+          <Link href="/terms" className="underline">
+            terms
+          </Link>{" "}
+          and{" "}
+          <Link href="/privacy" className="underline">
+            privacy policy
+          </Link>
+          .
+        </p>
+      </main>
+    );
+  }
 
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center gap-6 px-6 text-center">
@@ -59,6 +120,15 @@ function Login() {
           </p>
         )}
       </div>
+      {offerStartNow && (
+        <div className="w-full max-w-xs space-y-2">
+          <button type="button" className={`${primaryBtn} w-full disabled:opacity-60`} onClick={startNow} disabled={starting}>
+            {starting ? "Starting…" : "Start now, sign in later"}
+          </button>
+          <p className={muted}>No account needed to try it. Save the log to Google or email whenever you&apos;re ready.</p>
+          <p className={`${muted} pt-2`}>Or sign in now:</p>
+        </div>
+      )}
       {/* Google blocks its sign-in in a WebView (the Play app on a phone without Chrome) */}
       {!webView && <LoginButton />}
       {/* The link comes back here with the same `next`, so it lands where Google sign-in would */}
@@ -75,7 +145,7 @@ function Login() {
       <QaSignIn />
       <p className={`${muted} max-w-xs`}>
         Built around each state&apos;s teen driver rules. Not affiliated with any state government or motor vehicle agency.{" "}
-        By signing in you agree to the{" "}
+        By {offerStartNow ? "starting a log or signing in" : "signing in"} you agree to the{" "}
         <Link href="/terms" className="underline">
           terms
         </Link>{" "}
@@ -122,8 +192,8 @@ function useIntent(dest: string): { title: string; detail: string; starting: boo
   return {
     title: s ? `Start your ${s.name} log` : "Start your family’s log",
     detail: s?.requirement
-      ? `Sign in to track the ${s.requirement}, with every drive shared by both parents and your teen.`
-      : "Sign in to set it up. Both parents and your teen share one log, on any phone.",
+      ? `Track the ${s.requirement}, with every drive shared by both parents and your teen.`
+      : "Both parents and your teen share one log, on any phone.",
     starting: true,
   };
 }

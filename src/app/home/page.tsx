@@ -9,6 +9,7 @@ import { DriveRow } from "@/components/DriveRow";
 import { UnlockReturn } from "@/components/UnlockReturn";
 import { ConfirmCard } from "@/components/ConfirmDrives";
 import { GettingStarted } from "@/components/GettingStarted";
+import { SaveLogBanner } from "@/components/auth/SaveLog";
 import { RatePlay } from "@/components/RatePlay";
 import { useFamily } from "@/components/FamilyProvider";
 import { card } from "@/components/ui/styles";
@@ -39,6 +40,7 @@ function Home() {
       <ReadyBanner />
       <DriveTimer />
       <GettingStarted />
+      <SaveLogBanner />
       <RatePlay />
       <ConfirmCard />
       <ProgressCard />

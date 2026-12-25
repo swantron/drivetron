@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { signInWithGoogle } from "@/lib/firebase/auth";
+import { ACCOUNT_EXISTS, signInWithGoogle } from "@/lib/firebase/auth";
 import { useToast } from "@/components/ui/Toast";
 
 export function LoginButton() {
@@ -14,7 +14,12 @@ export function LoginButton() {
       await signInWithGoogle();
     } catch (error) {
       console.error("Login failed:", error);
-      showToast("Sign in failed. Please try again.", "error");
+      showToast(
+        (error as { code?: string })?.code === ACCOUNT_EXISTS
+          ? "That Google account already has a Drivetron log. To keep this one, save it with another Google account or an email address."
+          : "Sign in failed. Please try again.",
+        "error"
+      );
       setLoading(false);
     }
   };

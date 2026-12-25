@@ -1,8 +1,12 @@
 import {
   deleteUser,
+  EmailAuthProvider,
   GoogleAuthProvider,
   isSignInWithEmailLink,
+  linkWithCredential,
+  linkWithPopup,
   sendSignInLinkToEmail,
+  signInAnonymously,
   signInWithEmailAndPassword,
   signInWithEmailLink,
   signInWithPopup,
@@ -13,8 +17,60 @@ import { clearIndexedDbPersistence, terminate } from "firebase/firestore";
 import { getFirebaseAuth, getFirebaseDb } from "./config";
 import { PLAY_PACKAGE } from "@/lib/platform";
 
+/**
+ * A log can be started before signing in ("Start without an account" on the login page): the person
+ * gets an anonymous Firebase account, which the rules treat like any other. Signing in later links
+ * Google or email to that same account (same uid), so the family, its owner and its drives stay put.
+ * Until then the log lives only in this browser, so the app asks for that before an unlock, and
+ * signing out isn't offered.
+ */
+export async function startWithoutAccount() {
+  return signInAnonymously(getFirebaseAuth());
+}
+
+/** The current user once persistence has restored it (currentUser is null until then) */
+async function restoredUser(): Promise<User | null> {
+  const auth = getFirebaseAuth();
+  await auth.authStateReady();
+  return auth.currentUser;
+}
+
+/**
+ * Thrown when saving an anonymous log to a Google account or address that already has a Drivetron
+ * account: Firebase won't merge two accounts, and signing in to the other one would leave this log
+ * behind, so the person picks another account instead.
+ */
+export const ACCOUNT_EXISTS = "drivetron/account-exists";
+/** Thrown when a save link (save=1) is opened where there's no anonymous log to save: another browser or phone */
+export const SAVE_ELSEWHERE = "drivetron/save-elsewhere";
+
+const alreadyUsed = (e: unknown) =>
+  ["auth/credential-already-in-use", "auth/email-already-in-use", "auth/account-exists-with-different-credential"].includes(
+    (e as { code?: string })?.code ?? ""
+  );
+const codeError = (code: string) => Object.assign(new Error(code), { code });
+
 export async function signInWithGoogle() {
+  const current = await restoredUser();
+  if (current?.isAnonymous) {
+    try {
+      const cred = await linkWithPopup(current, new GoogleAuthProvider());
+      await afterLink(cred.user);
+      return cred;
+    } catch (e) {
+      throw alreadyUsed(e) ? codeError(ACCOUNT_EXISTS) : e;
+    }
+  }
   return signInWithPopup(getFirebaseAuth(), new GoogleAuthProvider());
+}
+
+/**
+ * Linking doesn't fire onAuthStateChanged (it's the same user), and the user's isAnonymous and email
+ * change in place, so the token is refreshed to tell AuthProvider (it listens to onIdTokenChanged).
+ */
+async function afterLink(user: User) {
+  await user.reload();
+  await user.getIdToken(true);
 }
 
 /**
@@ -81,8 +137,26 @@ export function rememberedSignInEmail(): string | null {
   }
 }
 
-export async function finishEmailSignIn(email: string, href: string) {
-  const cred = await signInWithEmailLink(getFirebaseAuth(), email, href);
+/**
+ * Finishes an emailed link. Opened where an anonymous log was started, it saves that log to the address
+ * (links it) instead of signing in to a new, empty account. A link sent to save a log (save=1) that
+ * opens anywhere else stops rather than signing in to an account without the log.
+ */
+export async function finishEmailSignIn(email: string, href: string, saving = false) {
+  const current = await restoredUser();
+  let cred;
+  if (current?.isAnonymous) {
+    try {
+      cred = await linkWithCredential(current, EmailAuthProvider.credentialWithLink(email, href));
+      await afterLink(cred.user);
+    } catch (e) {
+      throw alreadyUsed(e) ? codeError(ACCOUNT_EXISTS) : e;
+    }
+  } else if (saving && !current) {
+    throw codeError(SAVE_ELSEWHERE);
+  } else {
+    cred = await signInWithEmailLink(getFirebaseAuth(), email, href);
+  }
   try {
     localStorage.removeItem(EMAIL_KEY);
   } catch {
@@ -105,7 +179,14 @@ export function signedInRecently(user: User, now: number): boolean {
 export async function deleteMyAccount() {
   const user = getFirebaseAuth().currentUser;
   if (!user) throw new Error("Not signed in");
-  await deleteUser(user);
+  try {
+    await deleteUser(user);
+  } catch (e) {
+    // An anonymous account can't sign in again for Firebase's recent-sign-in check. Its log is already
+    // deleted by now, so signing out leaves an empty account nobody can reach again.
+    if (!(user.isAnonymous && (e as { code?: string })?.code === "auth/requires-recent-login")) throw e;
+    await firebaseSignOut(getFirebaseAuth());
+  }
   try {
     const db = getFirebaseDb();
     await terminate(db);

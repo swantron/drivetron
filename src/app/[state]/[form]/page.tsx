@@ -156,7 +156,7 @@ export default async function FormPage({ params }: Props) {
             fill in the {formNumber(s)}.
           </p>
           <Link
-            href={startHref(s.slug)}
+            href={startHref(s.slug)} prefetch={false}
             className="mt-4 inline-block rounded-xl bg-emerald-700 px-5 py-3 font-semibold text-white shadow-sm active:bg-emerald-800"
           >
             {PAYWALL_ON ? `Start your ${s.name} log free` : `Start your free ${s.name} log`}

@@ -132,7 +132,7 @@ export default async function StatePage({ params }: Props) {
         {/* The green card's button is a couple of screens down on a phone; this one is in the first view */}
         <div className="order-1 sm:order-none">
           <Link
-            href={startHref(s.slug)}
+            href={startHref(s.slug)} prefetch={false}
             className="mt-5 inline-block rounded-xl bg-emerald-700 px-5 py-3 font-semibold text-white shadow-sm active:bg-emerald-800"
           >
             {PAYWALL_ON ? `Start your ${s.name} log free` : `Start your free ${s.name} log`}
@@ -184,7 +184,7 @@ export default async function StatePage({ params }: Props) {
             .
           </p>
           <Link
-            href={startHref(s.slug)}
+            href={startHref(s.slug)} prefetch={false}
             className="mt-4 inline-block rounded-xl bg-emerald-700 px-5 py-3 font-semibold text-white shadow-sm active:bg-emerald-800"
           >
             {PAYWALL_ON ? `Start your ${s.name} log free` : `Start your free ${s.name} log`}

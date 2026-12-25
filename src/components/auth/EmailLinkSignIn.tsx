@@ -1,7 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { finishEmailSignIn, isEmailSignInLink, isReviewEmail, rememberedSignInEmail, sendEmailSignInLink, signInWithPassword } from "@/lib/firebase/auth";
+import { useEffect, useRef, useState } from "react";
+import {
+  ACCOUNT_EXISTS,
+  finishEmailSignIn,
+  isEmailSignInLink,
+  isReviewEmail,
+  rememberedSignInEmail,
+  SAVE_ELSEWHERE,
+  sendEmailSignInLink,
+  signInWithPassword,
+} from "@/lib/firebase/auth";
 import { input, muted, primaryBtn, secondaryBtn } from "@/components/ui/styles";
 import { PLAY_PACKAGE, usePlayApp } from "@/lib/platform";
 
@@ -18,6 +27,9 @@ type Phase =
 
 function errorMessage(e: unknown): string {
   const code = (e as { code?: string })?.code ?? "";
+  if (code === ACCOUNT_EXISTS)
+    return "That address already has a Drivetron log. To keep this one, save it with another address or a Google account.";
+  if (code === SAVE_ELSEWHERE) return "Open this link on the phone where you started the log, so it's saved to that log.";
   if (code === "auth/invalid-action-code" || code === "auth/expired-action-code")
     return "That sign-in link has expired or was already used. Send yourself a new one.";
   if (code === "auth/invalid-email") return "That doesn't look like an email address.";
@@ -63,12 +75,14 @@ export function EmailLinkSignIn({ continueUrl, startOpen = false }: { continueUr
   const [password, setPassword] = useState("");
   const [open, setOpen] = useState(arrival !== null);
   const playApp = usePlayApp();
+  // A link sent to save a log started without an account (the login page's save mode) comes back with save=1
+  const [saving] = useState(() => typeof window !== "undefined" && new URL(window.location.href).searchParams.get("save") === "1");
   // The Play review account signs in with a password (see REVIEW_EMAIL)
   const review = isReviewEmail(email);
 
   const finish = async (addr: string) => {
     try {
-      await finishEmailSignIn(addr.trim(), window.location.href);
+      await finishEmailSignIn(addr.trim(), window.location.href, saving);
       // The login page redirects once the auth state changes
     } catch (e) {
       setPhase({ kind: "error", message: errorMessage(e) });
@@ -79,12 +93,16 @@ export function EmailLinkSignIn({ continueUrl, startOpen = false }: { continueUr
   // Opened on the device that asked for it: finish without asking for the address again
   // (not while offering the Play app hand-off: finishing here would use up the link)
   const finishing = phase.kind === "finishing";
+  // A link works once, even when it fails (a save to an address that already has an account uses it
+  // up), so a second run (React's dev double effects) would replace the real error with "already used"
+  const finished = useRef(false);
   useEffect(() => {
-    if (!arrival || !finishing) return;
-    finishEmailSignIn(arrival, window.location.href).catch((e) => {
+    if (!arrival || !finishing || finished.current) return;
+    finished.current = true;
+    finishEmailSignIn(arrival, window.location.href, saving).catch((e) => {
       setPhase({ kind: "error", message: errorMessage(e) });
     });
-  }, [arrival, finishing]);
+  }, [arrival, finishing, saving]);
 
   const send = async (e: React.FormEvent) => {
     e.preventDefault();

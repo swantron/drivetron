@@ -34,7 +34,8 @@ export default function PrivacyPage() {
         <li>
           <strong>Your sign-in:</strong> your email address and an account id. With Google sign-in, also your name from
           Google; Drivetron never sees your Google password. With email sign-in there&apos;s no password at all: we email you
-          a one-time link.
+          a one-time link. A log can also be started without signing in: then there&apos;s no email address, just an account id
+          kept in that browser, until you save the log to Google or email (which keeps the same account id).
         </li>
         <li>
           <strong>Email we send:</strong> besides sign-in links, one reminder to the adult who set up a family log if it

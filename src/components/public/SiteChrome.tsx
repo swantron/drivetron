@@ -4,9 +4,7 @@ import { CONTACT_EMAIL, OPERATOR } from "@/lib/site";
 import { FREE_HOURS_TEXT, PAYWALL_ON, PRICE_LABEL } from "@/lib/pricing";
 import { HeaderAction } from "./HeaderAction";
 
-export const START_HREF = "/login?next=%2Fsetup";
-/** From a state's page: login says which state's log this starts, and setup starts with that state picked */
-export const startHref = (slug: string) => `/login?next=${encodeURIComponent(`/setup?state=${slug}`)}`;
+export { START_HREF, startHref } from "@/lib/start";
 
 /** The offer, next to a Start button, so the price isn't a surprise when logging stops */
 export function PriceLine({ className = "" }: { className?: string }) {

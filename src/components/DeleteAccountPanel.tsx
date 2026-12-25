@@ -70,7 +70,9 @@ export function DeleteAccountPanel() {
   }
 
   const deletesLog = !!family && isOwner;
-  const recent = signedInRecently(user, nowMs());
+  // An unsaved (anonymous) account can't sign in again, so it skips the recent-sign-in check
+  const fresh = () => user.isAnonymous || signedInRecently(user, nowMs());
+  const recent = fresh();
 
   const reSignIn = async () => {
     await signOut();
@@ -79,7 +81,7 @@ export function DeleteAccountPanel() {
 
   const run = async () => {
     setError(null);
-    if (!signedInRecently(user, nowMs())) return reSignIn();
+    if (!fresh()) return reSignIn();
     setBusy(true);
     try {
       if (family) {
@@ -103,7 +105,7 @@ export function DeleteAccountPanel() {
   return (
     <div className={box}>
       <p>
-        Signed in as <strong>{user.email ?? "your account"}</strong>.{" "}
+        {user.isAnonymous ? "This log isn't saved to an account." : <>Signed in as <strong>{user.email ?? "your account"}</strong>.</>}{" "}
         {deletesLog
           ? "You're the only supervising adult in your family's log, so deleting your account deletes the whole log too, for everyone in it. Print or save it first if you might need it."
           : family

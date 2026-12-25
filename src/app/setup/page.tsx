@@ -91,9 +91,10 @@ function Setup() {
 
 /** Signed in with the wrong Google account? A way back out before anything is created. */
 function SignedInAs() {
-  const { user } = useAuth();
+  const { user, anonymous } = useAuth();
   const router = useRouter();
-  if (!user) return null;
+  // Started without an account: there's nothing to switch out of yet
+  if (!user || anonymous) return null;
   return (
     <p className={`${muted} text-center`}>
       Signed in as {user.email ?? user.displayName}.{" "}
@@ -153,12 +154,21 @@ function CreateForm({ onCreating }: { onCreating: (creating: boolean) => void })
   const [myName, setMyName] = useState(user?.displayName ?? "");
   const [learnerName, setLearnerName] = useState("");
   const [learnerDob, setLearnerDob] = useState("");
-  const [permitDate, setPermitDate] = useState(() => new Date().toLocaleDateString("en-CA"));
-  const [prior, setPrior] = useState(EMPTY_PRIOR);
+  const params = useSearchParams();
+  // The license date calculator passes what was typed into it (/setup?state=…&permit=…&hours=…), so
+  // the permit date and hours so far aren't asked twice. A future or malformed date is ignored.
+  const [permitDate, setPermitDate] = useState(() => {
+    const today = new Date().toLocaleDateString("en-CA");
+    const given = params.get("permit") ?? "";
+    return /^\d{4}-\d{2}-\d{2}$/.test(given) && given <= today ? given : today;
+  });
+  const [prior, setPrior] = useState(() => {
+    const hours = Number(params.get("hours"));
+    return Number.isFinite(hours) && hours > 0 && hours < 1000 ? { ...EMPTY_PRIOR, total: String(hours) } : EMPTY_PRIOR;
+  });
   const [busy, setBusy] = useState(false);
   // Preselected only when they came from that state's page (/setup?state=montana); otherwise
   // nothing, since a family that skims past the picker would get another state's rules
-  const params = useSearchParams();
   const fromPage = STATES_BY_NAME.find((st) => st.slug === params.get("state"))?.code ?? "";
   const [state, setState] = useState(fromPage);
   const rules = getState(state || undefined);

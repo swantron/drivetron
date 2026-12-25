@@ -39,6 +39,7 @@ import { nowMs } from "@/utils/time";
 import { distinctLabels, supervisorsOf } from "@/utils/members";
 import type { Family, Learner, Member } from "@/types";
 import { card, dangerBtn, input, label, muted, primaryBtn, secondaryBtn } from "@/components/ui/styles";
+import { saveHref } from "@/components/auth/SaveLog";
 
 export default function FamilyPage() {
   return (
@@ -50,7 +51,7 @@ export default function FamilyPage() {
 
 function FamilySettings() {
   const { family, isOwner, isSupervisor, rules } = useFamily();
-  const { user } = useAuth();
+  const { user, anonymous } = useAuth();
   const router = useRouter();
   if (!family || !user) return null;
   return (
@@ -68,19 +69,32 @@ function FamilySettings() {
         <div>
           <h2 className="font-semibold">Account</h2>
           {user.email && <p className={`${muted} break-all`}>Signed in as {user.email}</p>}
+          {anonymous && (
+            <p className={muted}>
+              Not saved to an account yet, so this log is only on this phone. Save it to keep it and open it on other phones.
+            </p>
+          )}
         </div>
+        {anonymous && (
+          <Link href={saveHref("/family")} className={`${primaryBtn} block text-center`}>
+            Save with Google or email
+          </Link>
+        )}
         <Link href="/about" className={`${secondaryBtn} block text-center`}>
           About &amp; install
         </Link>
-        <button
-          className={secondaryBtn}
-          onClick={async () => {
-            await signOut();
-            router.replace("/login");
-          }}
-        >
-          Sign out
-        </button>
+        {/* Signing out of an unsaved log would leave it unreachable */}
+        {!anonymous && (
+          <button
+            className={secondaryBtn}
+            onClick={async () => {
+              await signOut();
+              router.replace("/login");
+            }}
+          >
+            Sign out
+          </button>
+        )}
         <Link href="/delete-account" className="block py-1 text-center text-sm text-red-600 underline dark:text-red-400">
           Delete my account
         </Link>

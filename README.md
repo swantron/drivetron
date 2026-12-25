@@ -34,7 +34,7 @@ Not affiliated with any state government or motor vehicle agency.
 
 ## Stack
 
-Next.js 15 static export, Tailwind 4, Firebase Auth (Google, or an emailed sign-in link) and Firestore, Serwist PWA.
+Next.js 15 static export, Tailwind 4, Firebase Auth (Google, an emailed sign-in link, or anonymous until the log is saved) and Firestore, Serwist PWA.
 Hosted as a second Firebase Hosting site (`drive-mt-services`) in the `mt-services-swantron` project,
 at drivetron.app (www.drivetron.app and the original drive.mt.services redirect to it). Domains are
 registered at Squarespace.
@@ -112,7 +112,7 @@ Firestore point-in-time recovery is on (7 days of history, to the minute), plus 
 
 1. Firestore: create the database (Native mode).
 2. Authentication: enable the Google provider and Email/Password with **Email link (passwordless sign-in)**,
-   and add `drivetron.app` to authorized domains.
+   and **Anonymous** (for "Start now, sign in later"), and add `drivetron.app` to authorized domains.
 3. Register a web app, and put its config in the repo's Actions **variables** (`NEXT_PUBLIC_FIREBASE_*`).
 4. Hosting: `firebase hosting:sites:create drive-mt-services`, then add the custom domains
    `drivetron.app` and `www.drivetron.app` (DNS records at the registrar).

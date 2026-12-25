@@ -220,7 +220,7 @@ export default function DrivingHoursByState() {
             share one log, on iPhone or Android.
           </p>
           <Link
-            href={START_HREF}
+            href={START_HREF} prefetch={false}
             className="mt-4 inline-block rounded-xl bg-emerald-700 px-5 py-3 font-semibold text-white shadow-sm active:bg-emerald-800"
           >
             {PAYWALL_ON ? "Start your log free" : "Start your free log"}

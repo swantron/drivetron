@@ -77,6 +77,19 @@ describe("creating a family", () => {
     await assertSucceeds(b.commit());
   });
 
+  // "Start now, sign in later" (startWithoutAccount): an anonymous account, no email, starts and logs like
+  // any other; saving it later keeps the same uid, so nothing in the log has to move
+  it("lets an anonymous (not yet saved) account create a family and log a drive", async () => {
+    const fs = env.authenticatedContext("anon", { firebase: { sign_in_provider: "anonymous" } }).firestore();
+    const b = writeBatch(fs);
+    b.set(doc(fs, "families/f4"), { ...family, ownerUid: "anon", memberUids: ["anon"], members: { anon: member("Anon") }, inviteCode: "YYYY2345" });
+    b.set(doc(fs, "invites/YYYY2345"), { familyId: "f4" });
+    await assertSucceeds(b.commit());
+    await assertSucceeds(
+      setDoc(doc(fs, "families/f4/drives/d1"), { ...typedIn("anon"), supervisorUid: "anon", supervisorName: "Anon", supervisorInitials: "AN" })
+    );
+  });
+
   it("rejects adding other people at creation", async () => {
     await assertFails(setDoc(doc(db("x"), "families/f3"), { ...family, ownerUid: "x", memberUids: ["x", "victim"], members: { x: member("X") } }));
   });

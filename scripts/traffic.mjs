@@ -139,6 +139,7 @@ const sources = new Map();
 const bots = new Map();
 const pages = new Map();
 const aiPages = new Map();
+const startTaps = new Map();
 const days_ = new Map();
 let views = 0;
 let precache = 0;
@@ -151,7 +152,19 @@ for (const r of all) {
   } catch {
     continue;
   }
-  if (ASSET.test(url.pathname)) continue;
+  // A tap on a Start button is a client-side navigation: Next fetches /login.txt from the page it was on (the
+  // referer). Start links don't prefetch (from 2026-12-25), so each fetch is a tap; a /login page load with a
+  // referer on the site is one opened in a new tab or without JavaScript.
+  const internalFrom = (() => {
+    try {
+      const ref = new URL(r.referer);
+      return ref.hostname === "drivetron.app" || ref.hostname === "www.drivetron.app" ? ref.pathname : null;
+    } catch {
+      return null;
+    }
+  })();
+  const startTap = (url.pathname === "/login.txt" || url.pathname === "/login") && !!internalFrom && !internalFrom.startsWith("/login");
+  if (ASSET.test(url.pathname) && !(startTap && url.pathname === "/login.txt")) continue;
   // Only pages actually served count. Missing pages and redirects are almost all scanners probing
   // for /.env, /wp-admin and the like (a real visitor's redirect is followed by the 200 it lands on)
   const status = Number(r.status);
@@ -175,6 +188,8 @@ for (const r of all) {
     tally(bots, `site sweeps (one browser string, ${SWEEP_PAGES}+ pages in an hour)`);
     continue;
   }
+  if (startTap) tally(startTaps, internalFrom);
+  if (url.pathname === "/login.txt") continue;
   views++;
   const source = sourceOf(r.referer, url);
   tally(sources, source);
@@ -190,5 +205,6 @@ console.log(`redirects and missing pages: ${probes}   (mostly scanners probing f
 print("Where visits came from", sources);
 print("AI assistants: pages they sent people to", aiPages);
 print("Top pages", pages);
+print("Start taps, by the page they were on", startTaps);
 print("Page views per day (UTC)", new Map([...days_].sort()), 31);
 print("Crawler requests", bots);

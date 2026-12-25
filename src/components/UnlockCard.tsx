@@ -12,6 +12,8 @@ import { formatMinutes } from "@/utils/progress";
 import { nowMs } from "@/utils/time";
 import { usePlayApp } from "@/lib/platform";
 import { buyWithPlay, finishPendingPlayPurchases, playPrice, type PlayOutcome } from "@/lib/playBilling";
+import { useAuth } from "@/hooks/useAuth";
+import { SaveToUnlock } from "@/components/auth/SaveLog";
 
 /** The unlock's price from Google Play: undefined while asking, null when Play Billing isn't available. */
 function usePlayPrice(enabled: boolean): string | null | undefined {
@@ -37,7 +39,9 @@ function PlayUnlockButton({ price, className, children }: { price: string; class
   const { family, learner } = useFamily();
   const [busy, setBusy] = useState(false);
   const [outcome, setOutcome] = useState<PlayOutcome | null>(null);
+  const { anonymous } = useAuth();
   if (!family || !learner) return null;
+  if (anonymous) return <SaveToUnlock className={className} />;
   const buy = async () => {
     setBusy(true);
     setOutcome(null);
@@ -72,7 +76,9 @@ function PlayUnlockButton({ price, className, children }: { price: string; class
 /** The link to Stripe for the selected learner. Remembers the learner so the return page can follow the unlock. */
 function UnlockLink({ className, children }: { className: string; children: React.ReactNode }) {
   const { family, learner } = useFamily();
+  const { anonymous } = useAuth();
   if (!family || !learner) return null;
+  if (anonymous) return <SaveToUnlock className={className} />;
   return (
     <a
       href={unlockUrl(family.id, learner.id)}
