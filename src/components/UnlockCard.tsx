@@ -13,7 +13,7 @@ import { nowMs } from "@/utils/time";
 import { usePlayApp } from "@/lib/platform";
 import { buyWithPlay, finishPendingPlayPurchases, playPrice, type PlayOutcome } from "@/lib/playBilling";
 import { useAuth } from "@/hooks/useAuth";
-import { SaveToUnlock } from "@/components/auth/SaveLog";
+import { SaveFirstNote, SaveToUnlock } from "@/components/auth/SaveLog";
 
 /** The unlock's price from Google Play: undefined while asking, null when Play Billing isn't available. */
 function usePlayPrice(enabled: boolean): string | null | undefined {
@@ -96,6 +96,7 @@ function UnlockLink({ className, children }: { className: string; children: Reac
  */
 export function UnlockCard() {
   const { family, learner, isSupervisor } = useFamily();
+  const { anonymous } = useAuth();
   const playApp = usePlayApp();
   if (!family || !learner) return null;
   const name = firstName(learner.name);
@@ -116,16 +117,21 @@ export function UnlockCard() {
       {isSupervisor ? (
         <>
           <UnlockLink className={`${primaryBtn} block text-center`}>Unlock for {PRICE_LABEL}</UnlockLink>
-          <p className={muted}>
-            Secure checkout by Stripe. It unlocks on every family phone within a minute of paying. Problems or refunds:{" "}
-            <a href={`mailto:${CONTACT_EMAIL}`} className="underline">
-              {CONTACT_EMAIL}
-            </a>
-            .{" "}
-            <Link href="/terms" className="underline">
-              Terms
-            </Link>
-          </p>
+          {anonymous ? (
+            <SaveFirstNote />
+          ) : (
+            <p className={muted}>
+              Secure checkout by Stripe. It unlocks on every family phone within a minute of paying. Problems or
+              refunds:{" "}
+              <a href={`mailto:${CONTACT_EMAIL}`} className="underline">
+                {CONTACT_EMAIL}
+              </a>
+              .{" "}
+              <Link href="/terms" className="underline">
+                Terms
+              </Link>
+            </p>
+          )}
         </>
       ) : (
         <p className={muted}>Ask a parent or guardian in the family to unlock it from their phone.</p>
@@ -191,6 +197,7 @@ export function PlayPurchaseRetry() {
 /** The Play app's unlock card: Play's price and purchase sheet, or a note when Play Billing isn't there. */
 function PlayUnlockCard() {
   const { family, learner, isSupervisor } = useFamily();
+  const { anonymous } = useAuth();
   const price = usePlayPrice(true);
 
   if (!family || !learner) return null;
@@ -217,12 +224,16 @@ function PlayUnlockCard() {
       {isSupervisor ? (
         <>
           <PlayUnlockButton price={price} className={`${primaryBtn} block w-full text-center disabled:opacity-60`} />
-          <p className={muted}>
-            Paid through Google Play; refunds go through Google Play too. It unlocks on every family phone.{" "}
-            <Link href="/terms" className="underline">
-              Terms
-            </Link>
-          </p>
+          {anonymous ? (
+            <SaveFirstNote />
+          ) : (
+            <p className={muted}>
+              Paid through Google Play; refunds go through Google Play too. It unlocks on every family phone.{" "}
+              <Link href="/terms" className="underline">
+                Terms
+              </Link>
+            </p>
+          )}
         </>
       ) : (
         <p className={muted}>Ask a parent or guardian in the family to unlock it from their phone.</p>
