@@ -168,7 +168,7 @@ function InstallCard() {
           )}
         </>
       )}
-      <p className={muted}>Everyone in the family installs it on their own phone and signs in with their own Google account or email address.</p>
+      <p className={muted}>Everyone in the family installs it on their own phone. Whoever joins the log signs in with their own Google account or email address.</p>
     </section>
   );
 }

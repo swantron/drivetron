@@ -11,7 +11,7 @@ export function PriceLine({ className = "" }: { className?: string }) {
   if (!PAYWALL_ON) return null;
   return (
     <p className={`text-sm text-gray-600 dark:text-gray-400 ${className}`}>
-      First {FREE_HOURS_TEXT} free, then {PRICE_LABEL} once per teen. No subscription, no ads.
+      No sign-up to start. First {FREE_HOURS_TEXT} free, then {PRICE_LABEL} once per teen. No subscription, no ads.
     </p>
   );
 }
