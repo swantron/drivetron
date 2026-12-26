@@ -51,7 +51,7 @@ export function SaveFirstNote() {
   return (
     <p className={muted}>
       Save the log to Google or email first, so a log you pay for can&apos;t be lost with this phone or browser. Then
-      unlock it here. Nothing logged so far changes.
+      unlock it here.
     </p>
   );
 }
