@@ -152,9 +152,11 @@ for (const r of all) {
   } catch {
     continue;
   }
-  // A tap on a Start button is a client-side navigation: Next fetches /login.txt from the page it was on (the
-  // referer). Start links don't prefetch (from 2026-12-25), so each fetch is a tap; a /login page load with a
-  // referer on the site is one opened in a new tab or without JavaScript.
+  // A tap on a Start button is a client-side navigation: Next fetches the login page's data from the page it was on
+  // (the referer): /login.txt before Next 16, /login/__next.login.__PAGE__.txt from it (2026-12-27; it also fetches
+  // the _tree and _index segments, so only the page segment counts). Start links don't prefetch (from 2026-12-25),
+  // so each fetch is a tap; a /login page load with a referer on the site is one opened in a new tab or without
+  // JavaScript.
   const internalFrom = (() => {
     try {
       const ref = new URL(r.referer);
@@ -166,8 +168,9 @@ for (const r of all) {
   // From the app's own pages it's not a Start tap but "Save this log", signing out, or what follows deleting
   // an account (seen 2026-12-25), so only the public pages count.
   const fromApp = /^\/(login|home|drives|log|family|setup|about|delete-account)(\/|$)/.test(internalFrom ?? "");
-  const startTap = (url.pathname === "/login.txt" || url.pathname === "/login") && !!internalFrom && !fromApp;
-  if (ASSET.test(url.pathname) && !(startTap && url.pathname === "/login.txt")) continue;
+  const loginData = url.pathname === "/login.txt" || url.pathname === "/login/__next.login.__PAGE__.txt";
+  const startTap = (loginData || url.pathname === "/login") && !!internalFrom && !fromApp;
+  if (ASSET.test(url.pathname) && !(startTap && loginData)) continue;
   // Only pages actually served count. Missing pages and redirects are almost all scanners probing
   // for /.env, /wp-admin and the like (a real visitor's redirect is followed by the 200 it lands on)
   const status = Number(r.status);
@@ -192,7 +195,7 @@ for (const r of all) {
     continue;
   }
   if (startTap) tally(startTaps, internalFrom);
-  if (url.pathname === "/login.txt") continue;
+  if (loginData) continue;
   views++;
   const source = sourceOf(r.referer, url);
   tally(sources, source);
