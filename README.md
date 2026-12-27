@@ -34,7 +34,7 @@ Not affiliated with any state government or motor vehicle agency.
 
 ## Stack
 
-Next.js 15 static export, Tailwind 4, Firebase Auth (Google, an emailed sign-in link, or anonymous until the log is saved) and Firestore, Serwist PWA.
+Next.js 16 static export, Tailwind 4, Firebase Auth (Google, an emailed sign-in link, or anonymous until the log is saved) and Firestore, Serwist PWA.
 Hosted as a second Firebase Hosting site (`drive-mt-services`) in the `mt-services-swantron` project,
 at drivetron.app (www.drivetron.app and the original drive.mt.services redirect to it). Domains are
 registered at Squarespace.
