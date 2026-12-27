@@ -163,7 +163,10 @@ for (const r of all) {
       return null;
     }
   })();
-  const startTap = (url.pathname === "/login.txt" || url.pathname === "/login") && !!internalFrom && !internalFrom.startsWith("/login");
+  // From the app's own pages it's not a Start tap but "Save this log", signing out, or what follows deleting
+  // an account (seen 2026-12-25), so only the public pages count.
+  const fromApp = /^\/(login|home|drives|log|family|setup|about|delete-account)(\/|$)/.test(internalFrom ?? "");
+  const startTap = (url.pathname === "/login.txt" || url.pathname === "/login") && !!internalFrom && !fromApp;
   if (ASSET.test(url.pathname) && !(startTap && url.pathname === "/login.txt")) continue;
   // Only pages actually served count. Missing pages and redirects are almost all scanners probing
   // for /.env, /wp-admin and the like (a real visitor's redirect is followed by the 200 it lands on)
