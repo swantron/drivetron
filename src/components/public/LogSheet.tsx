@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { FitToWidth } from "@/components/public/FitToWidth";
+import { QrCode } from "@/components/public/QrCode";
+import { scanUrl } from "@/lib/sheet";
 
 /** Rows on one letter-size sheet, with room left for the totals and signatures */
 const ROWS = 16;
@@ -32,6 +34,7 @@ export function LogSheet({
   nightColumn = true,
   notes,
   footer,
+  slug,
   example,
 }: {
   title: string;
@@ -43,6 +46,8 @@ export function LogSheet({
   /** The small print under the table */
   notes: ReactNode;
   footer: ReactNode;
+  /** The state whose page the QR code opens; without one it opens the home page */
+  slug?: string;
   /** Filled-in rows, for showing how a sheet is kept (shown on screen only, never printed) */
   example?: ExampleRow[];
 }) {
@@ -115,16 +120,21 @@ export function LogSheet({
       <p className="mt-2 text-xs">{notes}</p>
 
       {!example && (
-        <div className="mt-8 grid grid-cols-2 gap-8 break-inside-avoid">
+        <div className="mt-6 flex items-end gap-8 break-inside-avoid">
           {["Parent/Guardian", "Teen Driver"].map((who) => (
-            <div key={who}>
+            <div key={who} className="flex-1">
               <div className="h-8 border-b border-black" />
               <p className="mt-1 text-xs">{who}</p>
             </div>
           ))}
+          {/* Sheets ride in the car, where the other parent, grandparents and instructors see them */}
+          <div className="flex items-center gap-3">
+            <p className="w-20 text-right text-[10px] leading-tight">Keep this log on your phone instead</p>
+            <QrCode url={scanUrl("sheet", slug)} className="size-[76px]" />
+          </div>
         </div>
       )}
-      <p className="mt-4 text-center text-[10px] text-gray-600">{footer}</p>
+      <p className="mt-3 text-center text-[10px] text-gray-600">{footer}</p>
     </FitToWidth>
   );
 }

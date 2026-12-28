@@ -4,8 +4,9 @@ import { STATES_BY_NAME, requirementText } from "@/states";
 import { SITE_URL, socialMeta } from "@/lib/site";
 import { PAYWALL_ON } from "@/lib/pricing";
 import { PriceLine, SiteFooter, SiteHeader, START_HREF } from "@/components/public/SiteChrome";
-import { PrintButton } from "@/components/public/PrintButton";
 import { EXAMPLE_ROWS, LogSheet } from "@/components/public/LogSheet";
+import { SheetDownload } from "@/components/public/SheetDownload";
+import { SHEET_IMAGE_SIZE, sheetImage } from "@/lib/sheet";
 
 /**
  * The any-state blank log, for the searches that don't name a state ("driving log sheet", "50 hour
@@ -24,14 +25,14 @@ const common = hourCounts
   .slice(0, 3)
   .map((c) => c.h)
   .sort((a, b) => a - b);
-const TITLE = `Free printable driving log sheet (${common.slice(0, -1).join(", ")} or ${common.at(-1)} hours), with a filled-out example | Drivetron`;
+const TITLE = `Free printable driving log sheet PDF (${common.slice(0, -1).join(", ")} or ${common.at(-1)} hours), with a filled-out example | Drivetron`;
 const DESCRIPTION = `A free blank supervised driving log sheet to print: date, times, conditions, total and night time, supervisor initials and signatures. Works for any state's ${hourCounts[0]} to ${hourCounts.at(-1)} hours, with an example filled out and a sheet for each state.`;
 
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: PATH },
-  ...socialMeta(TITLE, DESCRIPTION, PATH),
+  ...socialMeta(TITLE, DESCRIPTION, PATH, { url: sheetImage(), ...SHEET_IMAGE_SIZE, alt: "Blank driving log sheet" }),
   robots: { index: true, follow: true },
 };
 
@@ -90,9 +91,7 @@ export default function PrintableDrivingLogPage() {
             {hourCounts[0]} to {hourCounts.at(-1)} hours). Print as many sheets as you need and keep them in the glovebox. For a sheet with your state&apos;s
             requirement and night rule already on it, pick your state below.
           </p>
-          <PrintButton className="mt-5 rounded-xl bg-emerald-700 px-5 py-3 font-semibold text-white shadow-sm active:bg-emerald-800">
-            Print / Save as PDF
-          </PrintButton>
+          <SheetDownload name="driving log" />
           <p className="mt-4 text-gray-700 dark:text-gray-300">
             Rather not fill it in by hand?{" "}
             <Link href={START_HREF} prefetch={false} className="font-semibold text-emerald-700 underline dark:text-emerald-400">

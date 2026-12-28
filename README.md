@@ -42,11 +42,12 @@ registered at Squarespace.
 ## Commands
 
 - `npm run dev`: dev server
-- `npm run build`: static export to `out/`
+- `npm run build`: static export to `out/`, then each printable log's PDF and picture (`scripts/sheets.mjs`; needs Google Chrome)
 - `npm test`: unit tests (night split, progress math)
 - `npm run test:rules`: Firestore rules tests against the emulator (needs Java)
 - `npm run lint`
 - `npm run stats`: sign-ups, learners reaching the free-hours limit, and paid unlocks (counts only; uses your gcloud login)
+- `npm run traffic -- [days]`: page views by people and where they came from, Start taps, and scans of the QR codes on printed logs (counts only; uses your gcloud login)
 
 Local end-to-end against emulators:
 

@@ -4,7 +4,9 @@ import Link from "next/link";
 import { Fragment } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useExport } from "@/components/DataExport";
-import { useAndroidWebView, WEBVIEW_FILES_NOTE } from "@/lib/platform";
+import { useAndroidWebView, usePlayApp, WEBVIEW_FILES_NOTE } from "@/lib/platform";
+import { QrCode } from "@/components/public/QrCode";
+import { scanUrl } from "@/lib/sheet";
 import { confirmationOf, needsConfirming } from "@/utils/signoff";
 import { useFamily } from "@/components/FamilyProvider";
 import { computeProgress, formatDate, formatMinutes, initialsOf, parseLocalDate } from "@/utils/progress";
@@ -32,6 +34,7 @@ function PrintableLog() {
   const { learner, drives, rules, isSupervisor } = useFamily();
   const exp = useExport();
   const webView = useAndroidWebView();
+  const playApp = usePlayApp();
   if (!learner) return null;
   const done = drives.filter((d) => d.endedAt !== null).sort((a, b) => a.startedAt - b.startedAt);
   const unconfirmed = done.filter(needsConfirming).length;
@@ -102,7 +105,7 @@ function PrintableLog() {
         )}
       </div>
 
-      <article className={`${card} overflow-x-auto text-sm print:border-0 print:p-0 print:shadow-none`}>
+      <article className={`${card} overflow-x-auto text-sm print:overflow-visible print:rounded-none print:border-0 print:p-0 print:shadow-none`}>
         <header className="mb-4 text-center">
           <h2 className="text-lg font-bold uppercase tracking-wide">Practice Driving Log</h2>
           <p>
@@ -268,13 +271,21 @@ function PrintableLog() {
           )}
         </p>
 
-        <div className="mt-10 grid grid-cols-2 gap-8 break-inside-avoid">
+        <div className="mt-10 flex items-end gap-8 break-inside-avoid">
           {["Parent/Guardian", "Teen Driver"].map((who) => (
-            <div key={who}>
+            <div key={who} className="flex-1">
               <div className="h-10 border-b border-black dark:border-gray-400 print:border-black" />
               <p className="mt-1 text-xs">{who}</p>
             </div>
           ))}
+          {/* On paper only, beside the signatures so it never adds a page. Not from the Play app: the page it opens
+              shows the website's price (Play's payments policy, src/lib/platform.ts) */}
+          {!playApp && (
+            <div className="hidden text-center print:block">
+              <QrCode url={scanUrl("log", rules.slug)} className="mx-auto size-16" />
+              <p className="mt-1 text-[9px] leading-none">Kept with drivetron.app</p>
+            </div>
+          )}
         </div>
       </article>
 

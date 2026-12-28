@@ -6,8 +6,9 @@ import type { StateRules } from "@/states";
 import { socialMeta } from "@/lib/site";
 import { PAYWALL_ON } from "@/lib/pricing";
 import { PriceLine, SiteFooter, SiteHeader, startHref } from "@/components/public/SiteChrome";
-import { PrintButton } from "@/components/public/PrintButton";
 import { EXAMPLE_ROWS, LogSheet } from "@/components/public/LogSheet";
+import { SheetDownload } from "@/components/public/SheetDownload";
+import { SHEET_IMAGE_SIZE, sheetImage } from "@/lib/sheet";
 
 /**
  * A free blank log per state, for parents searching "printable <state> driving log". The sheet is the
@@ -36,15 +37,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const agency = s.agency && !form.includes(s.agency) ? ` ${s.agency}` : "";
   const hours = s.totalMinutes % 60 === 0 ? `${s.totalMinutes / 60}-hour ` : "";
   const title = s.noHours
-    ? `Free printable ${s.name}${agency} practice driving log sheet | Drivetron`
-    : `${s.name}${agency} ${hours}driving log sheet${form}: free printable | Drivetron`;
+    ? `Free printable ${s.name}${agency} practice driving log sheet (PDF) | Drivetron`
+    : `${s.name}${agency} ${hours}driving log sheet${form}: free printable PDF | Drivetron`;
   // People also search for one "filled out", so the page shows an example and the description says so
   const description = s.noHours
     ? `A free blank practice driving log sheet for ${s.name} teen drivers: date, times, conditions, total and night time, supervisor initials and signatures, with an example filled out. ${s.name} sets no hour requirement, so it's your own record.`
     : form
     ? `A free blank driving log sheet to fill in ${s.name}'s ${formTitle(s)} from, with ${s.name}'s ${requirementText(s)} printed on it: date, times, conditions, total and night time, supervisor initials and signatures. With an example filled out.`
     : `A free blank supervised driving log sheet for ${s.name}, with ${s.name}'s ${requirementText(s)} printed on it: date, times, conditions, total and night time, supervisor initials and signatures. With an example filled out.`;
-  return { title, description, alternates: { canonical: path(s) }, ...socialMeta(title, description, path(s)), robots: { index: true, follow: true } };
+  const image = { url: sheetImage(s.slug), ...SHEET_IMAGE_SIZE, alt: `Blank ${s.name} driving log sheet` };
+  return { title, description, alternates: { canonical: path(s) }, ...socialMeta(title, description, path(s), image), robots: { index: true, follow: true } };
 }
 
 export default async function PrintableLogPage({ params }: Props) {
@@ -119,9 +121,7 @@ export default async function PrintableLogPage({ params }: Props) {
               . This log is the record behind it.
             </p>
           )}
-          <PrintButton className="mt-5 rounded-xl bg-emerald-700 px-5 py-3 font-semibold text-white shadow-sm active:bg-emerald-800">
-            Print / Save as PDF
-          </PrintButton>
+          <SheetDownload slug={s.slug} name={`${s.name} driving log`} />
           {/* Most visitors print and leave; the full pitch is below the sheet, so name the alternative before it */}
           <p className="mt-4 text-gray-700 dark:text-gray-300">
             Rather not fill it in by hand?{" "}
@@ -136,6 +136,7 @@ export default async function PrintableLogPage({ params }: Props) {
         <article className="mt-6 overflow-x-auto rounded-2xl border border-gray-300 bg-white p-4 text-black shadow-sm sm:p-6 print:mt-0 print:overflow-visible print:rounded-none print:border-0 print:p-0 print:shadow-none">
           <LogSheet
             {...sheet}
+            slug={s.slug}
             title={`${s.name} Practice Driving Log`}
             footer={<>Blank log from drivetron.app{path(s)}. Not an official {s.name} form; confirm requirements with the state.</>}
           />

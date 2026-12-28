@@ -5,7 +5,8 @@
  *   npm run traffic            # last 7 days
  *   npm run traffic -- 30      # last 30 days
  *
- * Counts page views (HTML pages, not assets), grouped by referring site and by crawler. Prints no IP
+ * Counts page views (HTML pages, not assets) by people, grouped by referring site, with crawlers and scrapers
+ * apart; and scans of the QR codes on printed sheets. Prints no IP
  * addresses or anything else about a person: the privacy policy promises the logs are only counted.
  * Uses your gcloud login, like `npm run stats`.
  */
@@ -26,25 +27,40 @@ try {
   process.exit(1);
 }
 
-const since = new Date(Date.now() - days * 86400000).toISOString();
-const filter = `logName="projects/${PROJECT}/logs/firebasehosting.googleapis.com%2Fwebrequests" AND timestamp>="${since}" AND httpRequest.requestMethod="GET"`;
+const until = Date.now();
+const start = until - days * 86400000;
+const since = new Date(start).toISOString();
 
-/** Every log entry's request since `since`, a page of 1000 at a time */
-async function requests() {
+/** The log entries' requests from `from` to `to`, a page of 1000 at a time */
+async function requestsBetween(from, to) {
+  const filter = `logName="projects/${PROJECT}/logs/firebasehosting.googleapis.com%2Fwebrequests" AND timestamp>="${new Date(from).toISOString()}" AND timestamp<"${new Date(to).toISOString()}" AND httpRequest.requestMethod="GET"`;
   const out = [];
   let pageToken;
+  let tries = 0;
   do {
     const res = await fetch("https://logging.googleapis.com/v2/entries:list", {
       method: "POST",
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify({ resourceNames: [`projects/${PROJECT}`], filter, pageSize: 1000, pageToken }),
     });
+    // Cloud Logging allows so many reads a minute; wait for the next one
+    if (res.status === 429 && tries++ < 5) {
+      await new Promise((resolve) => setTimeout(resolve, 15_000));
+      continue;
+    }
     const data = await res.json();
     if (data.error) throw new Error(data.error.message);
     for (const e of data.entries ?? []) if (e.httpRequest) out.push({ ...e.httpRequest, timestamp: e.timestamp });
     pageToken = data.nextPageToken;
   } while (pageToken);
   return out;
+}
+
+/** Every request in the period, read as a few stretches at once */
+async function requests() {
+  const parts = 6;
+  const at = (i) => start + ((until - start) * i) / parts;
+  return (await Promise.all(Array.from({ length: parts }, (_, i) => requestsBetween(at(i), at(i + 1))))).flat();
 }
 
 const ASSET = /^\/(_next|icons|\.well-known|__)\/|\.(js|css|png|jpe?g|svg|ico|webp|woff2?|json|xml|txt|map|webmanifest)$|^\/(sw\.js|version\.json)$/;
@@ -104,24 +120,33 @@ function sourceOf(referer, url) {
 }
 
 const tally = (map, key) => map.set(key, (map.get(key) ?? 0) + 1);
-const print = (title, map, limit = 15) => {
+const print = (title, map, limit = 15, order = (a, b) => b[1] - a[1]) => {
   console.log(`\n${title}`);
-  const rows = [...map].sort((a, b) => b[1] - a[1]).slice(0, limit);
+  const rows = [...map].sort(order).slice(0, limit);
   if (rows.length === 0) console.log("  (none)");
   for (const [k, n] of rows) console.log(`  ${String(n).padStart(5)}  ${k}`);
 };
 
 /**
- * Whole-site sweeps by scrapers posing as current browsers (2026-12-19/20: Chrome 149, Firefox 138
- * and 151 reading every state page within ten minutes). A person doesn't read 15 different pages in
- * an hour here, so one user-agent string doing that in one clock hour is counted as a sweep. Keyed on
- * the user agent and the hour only, never the IP, so it still follows no one.
+ * Telling people from scrapers posing as current browsers. Both tests are on the browser string (user
+ * agent) alone, never the IP, so they still follow no one:
+ *
+ * - A person's browser loads the site's JavaScript; most scrapers only take the HTML. A string that loaded
+ *   none that day isn't counted. (2026-12-27: 1,160 of 1,393 views by strings that never swept, over 20
+ *   days, had none.) It misses someone coming back with the scripts still cached, until the next deploy.
+ * - Some scrapers do run it, and read the whole site. A person doesn't read 15 different pages in an hour
+ *   here, so a string that ever did isn't counted at any hour (its quieter hours used to be, and were most
+ *   of the "Start taps"). It misses anyone who shares that exact string.
  */
 const SWEEP_PAGES = 15;
-const sweepKey = (r) => `${r.timestamp.slice(0, 13)} ${r.userAgent ?? ""}`;
+const hourKey = (r) => `${r.timestamp.slice(0, 13)} ${r.userAgent ?? ""}`;
+const dayKey = (r) => `${r.timestamp.slice(0, 10)} ${r.userAgent ?? ""}`;
+const served = (r) => Number(r.status) === 200 || Number(r.status) === 304;
+const fromWorker = (r) => /\/sw\.js$/.test(r.referer ?? "");
 
 const all = await requests();
-const pathsByKey = new Map();
+const pathsByHour = new Map();
+const ranScripts = new Set();
 for (const r of all) {
   let path;
   try {
@@ -129,17 +154,21 @@ for (const r of all) {
   } catch {
     continue;
   }
-  if (ASSET.test(path) || /\/sw\.js$/.test(r.referer ?? "")) continue;
-  const key = sweepKey(r);
-  if (!pathsByKey.has(key)) pathsByKey.set(key, new Set());
-  pathsByKey.get(key).add(path);
+  if (fromWorker(r)) continue;
+  if (served(r) && /^\/_next\/static\/.*\.js$/.test(path)) ranScripts.add(dayKey(r));
+  if (ASSET.test(path)) continue;
+  const key = hourKey(r);
+  if (!pathsByHour.has(key)) pathsByHour.set(key, { ua: r.userAgent ?? "", paths: new Set() });
+  pathsByHour.get(key).paths.add(path);
 }
-const isSweep = (r) => (pathsByKey.get(sweepKey(r))?.size ?? 0) >= SWEEP_PAGES;
+const sweepers = new Set([...pathsByHour.values()].filter((h) => h.paths.size >= SWEEP_PAGES).map((h) => h.ua));
 const sources = new Map();
 const bots = new Map();
 const pages = new Map();
 const aiPages = new Map();
 const startTaps = new Map();
+const scans = new Map();
+const pdfs = new Map();
 const days_ = new Map();
 let views = 0;
 let precache = 0;
@@ -173,14 +202,13 @@ for (const r of all) {
   if (ASSET.test(url.pathname) && !(startTap && loginData)) continue;
   // Only pages actually served count. Missing pages and redirects are almost all scanners probing
   // for /.env, /wp-admin and the like (a real visitor's redirect is followed by the 200 it lands on)
-  const status = Number(r.status);
-  if (status !== 200 && status !== 304) {
+  if (!served(r)) {
     probes++;
     continue;
   }
   // The service worker precaches every page when it installs or updates (referer /sw.js): about a
   // hundred requests per install, none of them a person looking at a page
-  if (/\/sw\.js$/.test(r.referer ?? "")) {
+  if (fromWorker(r)) {
     precache++;
     continue;
   }
@@ -190,12 +218,24 @@ for (const r of all) {
     tally(bots, bot[0]);
     continue;
   }
-  if (isSweep(r)) {
-    tally(bots, `site sweeps (one browser string, ${SWEEP_PAGES}+ pages in an hour)`);
+  if (sweepers.has(ua)) {
+    tally(bots, `browser strings that swept the site (${SWEEP_PAGES}+ pages in an hour)`);
+    continue;
+  }
+  // A PDF opened from its page; the browser's PDF viewer runs none of our scripts, but the page did
+  if (!ranScripts.has(dayKey(r))) {
+    tally(bots, "browser strings that never loaded the site's scripts");
+    continue;
+  }
+  if (url.pathname.endsWith(".pdf")) {
+    tally(pdfs, url.pathname);
     continue;
   }
   if (startTap) tally(startTaps, internalFrom);
   if (loginData) continue;
+  // The QR code on a printed sheet (scanUrl in src/lib/sheet.ts)
+  const from = url.searchParams.get("from");
+  if ((from === "sheet" || from === "log") && !internalFrom) tally(scans, `${from === "sheet" ? "blank sheet" : "log printed from the app"}  ${url.pathname}`);
   views++;
   const source = sourceOf(r.referer, url);
   tally(sources, source);
@@ -212,5 +252,7 @@ print("Where visits came from", sources);
 print("AI assistants: pages they sent people to", aiPages);
 print("Top pages", pages);
 print("Start taps, by the page they were on", startTaps);
-print("Page views per day (UTC)", new Map([...days_].sort()), 31);
+print("QR codes scanned, by the paper they were on", scans);
+print("PDFs opened", pdfs);
+print("Page views per day (UTC)", days_, 31, (a, b) => a[0].localeCompare(b[0]));
 print("Crawler requests", bots);
