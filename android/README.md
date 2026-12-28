@@ -98,12 +98,13 @@ aren't verified, so a join request from one carries no email (firestore.rules).
 ## Store listing (draft)
 
 - **App name:** Drivetron: Teen Driving Log
-- **Short description (80):** Teen driving log for permit hours: day & night, your state's rules, every phone.
-  (Proposed 2026-12-14 to match how parents search, "driving log" and "permit hours"; live until then:
-  "Shared supervised driving log for teen drivers. Day and night hours, any phone.")
+- **Short description (80):** Supervised driving log for teen permit practice hours, day and night, any state.
+  (Proposed 2026-12-28 to add "supervised" and "practice hours"; live since 2026-12-15:
+  "Teen driving log for permit hours: day & night, your state's rules, every phone.")
 - **Category:** Education (alternative: Auto & Vehicles). **Contact:** support@drivetron.app.
   **Privacy policy:** https://drivetron.app/privacy
-- **Full description** (paste as is; about 3,000 of the 4,000 characters). The first version was rejected on
+- **Full description** (paste without the `> ` marks; about 3,800 of the 4,000 characters; proposed
+  2026-12-28). The first version was rejected on
   2026-12-07 under the Misleading Claims policy ("Missing Source Link for Government Information"): Play wants the
   official source for every state's rules in the description, and the not-a-government disclaimer up front. Keep both
   when editing it, and add a state's agency here when adding a state. In the app, `OfficialSource` shows the same next
@@ -111,18 +112,28 @@ aren't verified, so a join request from one carries no email (firestore.rules).
 
   > Drivetron is not a government app. It is not affiliated with, endorsed by, or approved by any state government or motor vehicle agency. It is an independent practice log; confirm current requirements with your state.
   >
-  > Drivetron is the supervised driving log the whole family shares. Log your teen's learner's permit practice hours, day and night, toward the 20 to 100 hours your state requires before the next license. Parents and your teen each use their own phone, iPhone or Android, and see the same log.
+  > Drivetron is a supervised driving log for teens with a learner's permit, shared by the whole family. Log practice driving hours, day and night, toward what your state requires before the next license: 50 hours in most states, and from 20 to 100 in most of the others. Parents and your teen each use their own phone, Android or iPhone, and see the same log.
   >
-  > • One tap to start and stop a drive. The timer keeps running if the phone locks, and shows on every family phone.
-  > • Night hours counted for you, from sunset and sunrise where you drove, using your state's definition of night.
-  > • Progress toward your state's hours and permit hold, with a projected test-ready date.
-  > • Teens can time their own drives but can't type in past ones or stretch the times, and anything edited afterward is marked, so the hours are ones a parent can sign for.
-  > • Drives your teen times on their own phone wait for your OK, and the log shows which you confirmed.
-  > • Download the whole log as a spreadsheet any time.
-  > • A printable log with totals and signature lines, and the totals ready for the form a parent signs, such as Pennsylvania's DL-180C or Florida's HSMV 71143.
+  > Log every practice drive
+  > • One tap to start and stop. The timer keeps running if the phone locks, and shows on every family phone.
+  > • Night driving hours are counted for you, from sunset and sunrise where you drove, using your state's definition of night.
+  > • Taking lessons? Add your teen's driving instructor. They don't need the app, and you confirm each lesson afterward.
   > • Works offline and syncs when you're back in coverage.
   >
-  > Built around each state's own rules, for all 50 states and Washington, DC.
+  > See how close your teen is
+  > • Progress toward your state's day and night hours and how long the permit must be held, with a projected test-ready date.
+  > • Built around each state's own teen driving rules, for all 50 states and Washington, DC.
+  >
+  > Hours a parent can sign for
+  > • Drives your teen times on their own phone wait for your OK, and the log shows which you confirmed.
+  > • Teens can time their own drives but can't type in past ones or stretch the times, and anything edited afterward is marked.
+  >
+  > Print your driving log
+  > • A printable driving log with totals and signature lines, or download it all as a spreadsheet.
+  > • Totals ready for the form a parent signs, such as Georgia's DDS-7, Pennsylvania's DL-180C or Florida's HSMV 71143.
+  >
+  > What it costs
+  > Each teen's first 10 hours of logged driving are free. After that, one in-app purchase per teen unlocks the rest of their log for the whole family. No subscription and no ads. You can always view and print what you've logged.
   >
   > Official sources for the state requirements in the app (the app's Log tab links to each state's specific pages and forms):
   > Alabama: https://alea.gov
