@@ -439,6 +439,7 @@ function LearnerForm({
 }) {
   const { showToast } = useToast();
   const { rules, me } = useFamily();
+  const fieldId = `learner-${id ?? "new"}`;
   const [name, setName] = useState(initial?.name ?? "");
   const [dob, setDob] = useState(initial?.dob ?? "");
   const [permitDate, setPermitDate] = useState(initial?.permitDate ?? new Date().toLocaleDateString("en-CA"));
@@ -467,17 +468,17 @@ function LearnerForm({
   return (
     <form onSubmit={save} data-unsaved={(dirty && (!!initial || !!name.trim())) || undefined} className="space-y-3 border-t border-gray-100 pt-3 first-of-type:border-0 first-of-type:pt-0 dark:border-gray-800">
       <div>
-        <label className={label}>Full legal name</label>
-        <input className={input} required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
+        <label className={label} htmlFor={`${fieldId}-name`}>Full legal name</label>
+        <input id={`${fieldId}-name`} className={input} required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className={label}>Date of birth</label>
-          <input type="date" className={input} required value={dob} onChange={(e) => setDob(e.target.value)} />
+          <label className={label} htmlFor={`${fieldId}-dob`}>Date of birth</label>
+          <input id={`${fieldId}-dob`} type="date" className={input} required value={dob} onChange={(e) => setDob(e.target.value)} />
         </div>
         <div>
-          <label className={label}>{rules.noPermit ? "Started practicing" : "Permit issued"}</label>
-          <input type="date" className={input} required value={permitDate} onChange={(e) => setPermitDate(e.target.value)} />
+          <label className={label} htmlFor={`${fieldId}-permit`}>{rules.noPermit ? "Started practicing" : "Permit issued"}</label>
+          <input id={`${fieldId}-permit`} type="date" className={input} required value={permitDate} onChange={(e) => setPermitDate(e.target.value)} />
         </div>
       </div>
       {takesPriorHours(rules) ? (

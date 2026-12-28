@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { holdText, requirementText, upperFirst } from "@/states/text";
+import { aState, holdText, requirementText, upperFirst } from "@/states/text";
 import { formatDate, parseLocalDate } from "@/utils/dates";
 import { licenseDate, type CalcRules } from "@/utils/licenseDate";
 import { startHref } from "@/lib/start";
@@ -111,7 +111,7 @@ export function LicenseDateCalculator({ states }: { states: CalcRules[] }) {
                 prefetch={false}
                 className="inline-block rounded-xl bg-emerald-700 px-5 py-3 font-semibold text-white shadow-sm active:bg-emerald-800"
               >
-                {s.noHours ? `Start a ${s.name} practice log` : r.hoursLeft > 0 ? `Log the ${r.hoursLeft} hours left` : `Start your ${s.name} log`}
+                {s.noHours ? `Start ${aState(s.name)} practice log` : r.hoursLeft > 0 ? `Log the ${r.hoursLeft} hours left` : `Start your ${s.name} log`}
               </Link>
               <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
                 Free to start, with this {s.noPermit ? "start date" : `${s.permitName} date`} filled in. Each drive you log moves this date to your

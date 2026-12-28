@@ -105,7 +105,8 @@ function PrintableLog() {
         )}
       </div>
 
-      <article className={`${card} overflow-x-auto text-sm print:overflow-visible print:rounded-none print:border-0 print:p-0 print:shadow-none`}>
+      {/* No margin on paper: under a log that just fits, it would print a blank page */}
+      <article className={`${card} overflow-x-auto text-sm print:mb-0 print:overflow-visible print:rounded-none print:border-0 print:p-0 print:shadow-none`}>
         <header className="mb-4 text-center">
           <h2 className="text-lg font-bold uppercase tracking-wide">Practice Driving Log</h2>
           <p>

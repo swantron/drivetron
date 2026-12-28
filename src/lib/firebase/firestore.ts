@@ -41,7 +41,12 @@ export function subscribeToMyFamily(
   const q = query(familiesCol(), where("memberUids", "array-contains", uid), limit(1));
   return onSnapshot(
     q,
+    // Metadata changes too, so "no log" still arrives once the server confirms an empty cached result
+    { includeMetadataChanges: true },
     (snap) => {
+      // After 10 seconds without an answer, Firestore reports an empty cache as no results. On a phone
+      // new to the log that isn't "no log": acting on it sent members to setup, to start a second one.
+      if (snap.empty && snap.metadata.fromCache) return;
       const d = snap.docs[0];
       onData(d ? ({ id: d.id, ...d.data() } as Family) : null);
     },

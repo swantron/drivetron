@@ -34,6 +34,9 @@ const withSerwist = withSerwistInit({
   swSrc: "src/app/sw.ts",
   swDest: "public/sw.js",
   disable: process.env.NODE_ENV === "development",
+  // On by default: it reloads the page the moment signal returns, wiping a half-typed drive.
+  // Firestore reconnects and syncs by itself, and UpdateWatcher handles new builds.
+  reloadOnOnline: false,
   additionalPrecacheEntries: pageUrls.map((url) => ({ url, revision: buildId })),
 });
 

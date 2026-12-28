@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { STATES, countLimitText, formTitle, getStateBySlug, holdText, nightRangeText, requirementText, upperFirst } from "@/states";
+import { STATES, aState, countLimitText, formTitle, getStateBySlug, holdText, nightRangeText, requirementText, upperFirst } from "@/states";
 import type { StateRules } from "@/states";
 import { socialMeta } from "@/lib/site";
 import { PAYWALL_ON } from "@/lib/pricing";
@@ -144,7 +144,7 @@ export default async function PrintableLogPage({ params }: Props) {
 
         {/* For the "driving log filled out" searches: the same sheet with a few drives on it */}
         <section className="mt-10 print:hidden">
-          <h2 className="text-2xl font-bold">Example: a {s.name} driving log filled out</h2>
+          <h2 className="text-2xl font-bold">Example: {aState(s.name)} driving log filled out</h2>
           <p className="mt-2 text-gray-700 dark:text-gray-300">
             Fill in a row after every drive, with the total time and {nightColumn ? "how much of it was after dark" : "what you practiced"}, and
             have the supervising adult initial it. Add up each page at the bottom and carry the running total to the next.

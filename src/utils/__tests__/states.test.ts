@@ -1,4 +1,4 @@
-import { DEFAULT_STATE, STATES, countLimitText, formTitle, holdDays, getState, getStateBySlug, holdText, nightRangeText } from "@/states";
+import { DEFAULT_STATE, STATES, aState, countLimitText, formTitle, holdDays, getState, getStateBySlug, holdText, nightRangeText } from "@/states";
 import { computeProgress } from "@/utils/progress";
 
 describe("state rules", () => {
@@ -6,6 +6,10 @@ describe("state rules", () => {
     expect(new Set(STATES.map((s) => s.code)).size).toBe(STATES.length);
     expect(new Set(STATES.map((s) => s.slug)).size).toBe(STATES.length);
     expect(STATES.some((s) => s.code === DEFAULT_STATE)).toBe(true);
+  });
+
+  it("puts the right article before a state's name", () => {
+    expect(["Arkansas", "Idaho", "Ohio", "Utah", "Maryland"].map(aState)).toEqual(["an Arkansas", "an Idaho", "an Ohio", "a Utah", "a Maryland"]);
   });
 
   it("names a form the way people search for it: its name and number, or the number alone", () => {

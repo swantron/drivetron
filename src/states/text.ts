@@ -19,6 +19,9 @@ export function holdText(r: HoldFields): string {
   return r.holdExtraDays ? `${months} + ${days}` : months;
 }
 
+/** The state's name with its article: "an Ohio", "a Utah" */
+export const aState = (name: string) => `${/^[AEIO]/.test(name) ? "an" : "a"} ${name}`;
+
 export const upperFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** "50 hours" rather than "50h", for page titles and prose. */
