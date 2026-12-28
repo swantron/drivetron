@@ -8,6 +8,7 @@ export const idaho: StateRules = {
   code: "ID",
   slug: "idaho",
   name: "Idaho",
+  agency: "ITD",
   program: "Graduated Driver Licensing",
   permitName: "supervised instruction permit",
   // 49-307(8)(b): "at least fifty (50) hours of supervised driving time, ten (10) hours of which shall be during hours of darkness"

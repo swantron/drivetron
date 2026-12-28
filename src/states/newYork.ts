@@ -9,6 +9,7 @@ export const newYork: StateRules = {
   code: "NY",
   slug: "new-york",
   name: "New York",
+  agency: "DMV",
   program: "Graduated Driver License (GDL)",
   permitName: "learner permit",
   // DMV: "a minimum of 50 hours of supervised practice driving that includes at least 15 hours of driving after sunset"

@@ -9,6 +9,7 @@ export const pennsylvania: StateRules = {
   code: "PA",
   slug: "pennsylvania",
   name: "Pennsylvania",
+  agency: "PennDOT",
   program: "Graduated Driver Licensing",
   permitName: "learner's permit",
   // DL-180C: "at least 65 hours of supervised practical driving experience, including ... 10 hours of

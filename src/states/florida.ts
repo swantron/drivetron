@@ -9,6 +9,7 @@ export const florida: StateRules = {
   code: "FL",
   slug: "florida",
   name: "Florida",
+  agency: "FLHSMV",
   program: "Graduated Driver License",
   permitName: "learner's license",
   // HSMV 71143: "has driven a minimum of 50 hours during the past 12 months, of which 10 hours of driving were at night"

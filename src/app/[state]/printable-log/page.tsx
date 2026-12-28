@@ -7,7 +7,7 @@ import { socialMeta } from "@/lib/site";
 import { PAYWALL_ON } from "@/lib/pricing";
 import { PriceLine, SiteFooter, SiteHeader, startHref } from "@/components/public/SiteChrome";
 import { PrintButton } from "@/components/public/PrintButton";
-import { LogSheet } from "@/components/public/LogSheet";
+import { EXAMPLE_ROWS, LogSheet } from "@/components/public/LogSheet";
 
 /**
  * A free blank log per state, for parents searching "printable <state> driving log". The sheet is the
@@ -30,15 +30,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // Name the state's form, unless it's a log of its own that this sheet doesn't match (Texas's
   // DES150N, North Carolina's DL-4A), so the title doesn't promise a stand-in for it
   const form = s.formName && (s.practiceLog || !/log/i.test(s.certification?.label ?? "")) ? ` for ${s.formName}` : "";
-  // "log sheet" is how people search for it ("driving log sheet mn", "kentucky driver log sheet")
+  // "log sheet" is how people search for it ("driving log sheet mn", "kentucky driver log sheet"), and they
+  // name the hours and the agency ("ohio 50 hour driving log", "mva driving log", "indiana bmv driving log",
+  // from Search Console 2026-12-27), so the title leads with those; the night hours are in the description
+  const agency = s.agency && !form.includes(s.agency) ? ` ${s.agency}` : "";
+  const hours = s.totalMinutes % 60 === 0 ? `${s.totalMinutes / 60}-hour ` : "";
   const title = s.noHours
-    ? `Free printable ${s.name} practice driving log sheet | Drivetron`
-    : `Free printable ${s.name} driving log sheet${form} (${requirementText(s)}) | Drivetron`;
+    ? `Free printable ${s.name}${agency} practice driving log sheet | Drivetron`
+    : `${s.name}${agency} ${hours}driving log sheet${form}: free printable | Drivetron`;
+  // People also search for one "filled out", so the page shows an example and the description says so
   const description = s.noHours
-    ? `A free blank practice driving log sheet for ${s.name} teen drivers: date, times, conditions, total and night time, supervisor initials and signatures. ${s.name} sets no hour requirement, so it's your own record.`
+    ? `A free blank practice driving log sheet for ${s.name} teen drivers: date, times, conditions, total and night time, supervisor initials and signatures, with an example filled out. ${s.name} sets no hour requirement, so it's your own record.`
     : form
-    ? `A free blank driving log sheet to fill in ${s.name}'s ${formTitle(s)} from: date, times, conditions, total and night time, supervisor initials and signatures, with ${s.name}'s ${requirementText(s)} printed on the sheet.`
-    : `A free blank supervised driving log sheet for ${s.name}: date, times, conditions, total and night time, supervisor initials and signatures, with ${s.name}'s ${requirementText(s)} printed on the sheet.`;
+    ? `A free blank driving log sheet to fill in ${s.name}'s ${formTitle(s)} from, with ${s.name}'s ${requirementText(s)} printed on it: date, times, conditions, total and night time, supervisor initials and signatures. With an example filled out.`
+    : `A free blank supervised driving log sheet for ${s.name}, with ${s.name}'s ${requirementText(s)} printed on it: date, times, conditions, total and night time, supervisor initials and signatures. With an example filled out.`;
   return { title, description, alternates: { canonical: path(s) }, ...socialMeta(title, description, path(s)), robots: { index: true, follow: true } };
 }
 
@@ -50,6 +55,26 @@ export default async function PrintableLogPage({ params }: Props) {
   const limit = countLimitText(s);
   // Massachusetts and Mississippi need no night hours; a state with no hours at all still gets one, as a record
   const nightColumn = s.nightMinutes > 0 || !!s.noHours;
+  // The blank sheet and the filled-out example below it are the same sheet
+  const sheet = {
+    subtitle: (
+      <>
+        {s.noHours ? "No set number of supervised hours required" : `Required: ${requirementText(s)}`}
+        {s.noPermit ? null : `. Hold the ${s.permitName} at least ${holdText(s)}.`}
+      </>
+    ),
+    fields: ["Teen driver", "Date of birth", s.noPermit ? "Started practicing" : `${upperFirst(s.permitName)} issued`],
+    weatherColumn,
+    nightColumn,
+    notes: (
+      <>
+        {nightColumn && <>Night = {nightRangeText(s)}. </>}
+        {limit && <>Only up to {limit} counts toward the hours. </>}
+        {weatherColumn && <>Mark bad weather (rain, snow, fog, ice). </>}
+        Supervisor: {s.supervisor}.
+      </>
+    ),
+  };
 
   return (
     <>
@@ -110,27 +135,24 @@ export default async function PrintableLogPage({ params }: Props) {
         {/* The sheet: paper on screen too, whatever the theme */}
         <article className="mt-6 overflow-x-auto rounded-2xl border border-gray-300 bg-white p-4 text-black shadow-sm sm:p-6 print:mt-0 print:overflow-visible print:rounded-none print:border-0 print:p-0 print:shadow-none">
           <LogSheet
+            {...sheet}
             title={`${s.name} Practice Driving Log`}
-            subtitle={
-              <>
-                {s.noHours ? "No set number of supervised hours required" : `Required: ${requirementText(s)}`}
-                {s.noPermit ? null : `. Hold the ${s.permitName} at least ${holdText(s)}.`}
-              </>
-            }
-            fields={["Teen driver", "Date of birth", s.noPermit ? "Started practicing" : `${upperFirst(s.permitName)} issued`]}
-            weatherColumn={weatherColumn}
-            nightColumn={nightColumn}
-            notes={
-              <>
-                {nightColumn && <>Night = {nightRangeText(s)}. </>}
-                {limit && <>Only up to {limit} counts toward the hours. </>}
-                {weatherColumn && <>Mark bad weather (rain, snow, fog, ice). </>}
-                Supervisor: {s.supervisor}.
-              </>
-            }
             footer={<>Blank log from drivetron.app{path(s)}. Not an official {s.name} form; confirm requirements with the state.</>}
           />
         </article>
+
+        {/* For the "driving log filled out" searches: the same sheet with a few drives on it */}
+        <section className="mt-10 print:hidden">
+          <h2 className="text-2xl font-bold">Example: a {s.name} driving log filled out</h2>
+          <p className="mt-2 text-gray-700 dark:text-gray-300">
+            Fill in a row after every drive, with the total time and {nightColumn ? "how much of it was after dark" : "what you practiced"}, and
+            have the supervising adult initial it. Add up each page at the bottom and carry the running total to the next.
+            {s.noHours ? null : <> When it reaches {requirementText(s)}, the totals go on {s.name}&apos;s certification{s.formName ? ` (${s.formName})` : ""}.</>}
+          </p>
+          <div className="mt-3 overflow-x-auto rounded-2xl border border-gray-300 bg-white p-4 text-black shadow-sm sm:p-6">
+            <LogSheet {...sheet} title={`${s.name} Practice Driving Log (example)`} footer="Example only, not anyone's real drives." example={EXAMPLE_ROWS} />
+          </div>
+        </section>
 
         <section className="mt-10 rounded-2xl bg-emerald-50 p-6 print:hidden dark:bg-emerald-950">
           <h2 className="text-xl font-bold">Rather not add it up by hand?</h2>

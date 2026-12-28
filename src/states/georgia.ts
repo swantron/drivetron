@@ -8,6 +8,7 @@ export const georgia: StateRules = {
   code: "GA",
   slug: "georgia",
   name: "Georgia",
+  agency: "DDS",
   program: "Teenage and Adult Driver Responsibility Act (TADRA)",
   permitName: "instructional permit",
   // DDS guide: "a minimum of 40 hours of driving experience, 6 hours of which must be at night"

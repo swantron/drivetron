@@ -8,6 +8,7 @@ export const westVirginia: StateRules = {
   code: "WV",
   slug: "west-virginia",
   name: "West Virginia",
+  agency: "DMV",
   program: "Graduated Driver's Licensing (GDL)",
   permitName: "Level 1 instruction permit",
   // DMV: "50 hour certification form completed, with 10 of the hours being at night"

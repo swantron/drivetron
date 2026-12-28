@@ -9,6 +9,7 @@ export const virginia: StateRules = {
   code: "VA",
   slug: "virginia",
   name: "Virginia",
+  agency: "DMV",
   program: "juvenile licensing",
   permitName: "learner's permit",
   // § 46.2-335(B): "at least 45 hours, at least 15 of which were after sunset"

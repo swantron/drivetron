@@ -8,6 +8,7 @@ export const nevada: StateRules = {
   code: "NV",
   slug: "nevada",
   name: "Nevada",
+  agency: "DMV",
   program: "teen driver licensing",
   permitName: "instruction permit",
   // NRS 483.2521(1)(b): "at least 50 hours of supervised experience ... including ... at least 10 hours ... during darkness"

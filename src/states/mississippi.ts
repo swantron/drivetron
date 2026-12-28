@@ -8,6 +8,7 @@ export const mississippi: StateRules = {
   code: "MS",
   slug: "mississippi",
   name: "Mississippi",
+  agency: "MDPS",
   program: "Regular Learner's Permit and Class R license",
   permitName: "learner's permit",
   // Affidavit for Road Test Waiver: a parent, teacher or guardian attests the permit holder "has been given

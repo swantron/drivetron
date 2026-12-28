@@ -5,6 +5,7 @@ export const missouri: StateRules = {
   code: "MO",
   slug: "missouri",
   name: "Missouri",
+  agency: "DOR",
   program: "Graduated Driver License (GDL)",
   permitName: "instruction permit",
   // DOR: "40 hours of driving instruction, including a minimum of 10 hours of nighttime driving instruction between sunset and sunrise"

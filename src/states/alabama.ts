@@ -5,6 +5,7 @@ export const alabama: StateRules = {
   code: "AL",
   slug: "alabama",
   name: "Alabama",
+  agency: "ALEA",
   program: "Graduated Driver License",
   permitName: "Stage I learner's license",
   // DL-31: "a minimum of 50 hours of behind-the-wheel driving practice", unless the applicant completed driver education

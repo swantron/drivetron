@@ -66,6 +66,12 @@ export interface StateRules {
    */
   formName?: string;
   /**
+   * The licensing agency's short name as it follows the state's name ("MVA" for "Maryland MVA", "BMV",
+   * "DMV"), as the official sources listed below name it. People search by it ("mva driving log", "indiana
+   * bmv driving log"), so the printable log's title carries it. Leave it unset when the sources don't use one.
+   */
+  agency?: string;
+  /**
    * The form is a one-time certification of the totals (Pennsylvania's DL-180C), not a line per
    * drive with details Drivetron doesn't keep (Texas, North Carolina, Ohio). The state page then says
    * the totals the form asks a parent to certify are kept as they drive. Set it only after reading the form.

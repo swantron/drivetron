@@ -8,6 +8,7 @@ export const california: StateRules = {
   code: "CA",
   slug: "california",
   name: "California",
+  agency: "DMV",
   program: "Provisional Licensing",
   permitName: "instruction permit",
   totalMinutes: 50 * 60,

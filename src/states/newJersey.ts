@@ -8,6 +8,7 @@ export const newJersey: StateRules = {
   code: "NJ",
   slug: "new-jersey",
   name: "New Jersey",
+  agency: "MVC",
   program: "Graduated Driver License (GDL)",
   permitName: "learner's permit",
   // BA-CSD: "a minimum of 50 hours with supervision, including 10 hours during darkness"

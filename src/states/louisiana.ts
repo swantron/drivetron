@@ -5,6 +5,7 @@ export const louisiana: StateRules = {
   code: "LA",
   slug: "louisiana",
   name: "Louisiana",
+  agency: "OMV",
   program: "Graduated Licensing Program",
   permitName: "learner's permit",
   // OMV: "a minimum of fifty (50) hours ... At least fifteen (15) of these hours must be night time driving"

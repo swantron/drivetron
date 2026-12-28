@@ -8,6 +8,7 @@ export const kansas: StateRules = {
   code: "KS",
   slug: "kansas",
   name: "Kansas",
+  agency: "KDOR",
   program: "Graduated Driver's License",
   permitName: "instruction permit",
   // DE-98: "at least 50 hours of supervised driving (with at least 10 of those hours at night)"

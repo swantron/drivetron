@@ -4,8 +4,21 @@ import { FitToWidth } from "@/components/public/FitToWidth";
 /** Rows on one letter-size sheet, with room left for the totals and signatures */
 const ROWS = 16;
 
-/** A row of the filled-in example on /printable-driving-log; blank rows have none */
-export type ExampleRow = { date: string; start: string; end: string; notes: string; total: string; night: string; initials: string };
+/** A row of a filled-in example sheet; blank rows have none */
+export type ExampleRow = { date: string; start: string; end: string; notes: string; weather?: string; total: string; night: string; initials: string };
+
+/**
+ * An illustration of a kept sheet, not anyone's real drives, shown on /printable-driving-log and each state's
+ * printable log ("40 hour driving log filled out", "60 hour driving log filled out maryland"). No day or week
+ * goes past the tightest count limit (Texas: 2 hours a day).
+ */
+export const EXAMPLE_ROWS: ExampleRow[] = [
+  { date: "3/2", start: "4:10 pm", end: "5:05 pm", notes: "Parking lot, quiet streets: turns, stops", total: "0:55", night: "0:00", initials: "K.M." },
+  { date: "3/4", start: "6:30 pm", end: "7:40 pm", notes: "Two-lane roads after dark, headlights", total: "1:10", night: "0:55", initials: "K.M." },
+  { date: "3/7", start: "9:00 am", end: "10:15 am", notes: "Highway: merging, lane changes", total: "1:15", night: "0:00", initials: "D.M." },
+  { date: "3/9", start: "5:20 pm", end: "5:50 pm", notes: "Rain: following distance, wipers", weather: "Rain", total: "0:30", night: "0:00", initials: "K.M." },
+  { date: "3/12", start: "8:00 pm", end: "9:00 pm", notes: "Night, city streets, parallel parking", total: "1:00", night: "1:00", initials: "D.M." },
+];
 
 /**
  * The blank one-page practice log, shared by each state's printable log and the any-state one at
@@ -77,7 +90,7 @@ export function LogSheet({
               <td className={cell}>{r?.start}</td>
               <td className={cell}>{r?.end}</td>
               <td className={cell}>{r?.notes}</td>
-              {weatherColumn && <td className={cell} />}
+              {weatherColumn && <td className={cell}>{r?.weather}</td>}
               <td className={cell}>{r?.total}</td>
               {nightColumn && <td className={cell}>{r?.night}</td>}
               <td className={cell}>{r?.initials}</td>

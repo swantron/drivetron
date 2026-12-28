@@ -8,6 +8,7 @@ export const districtOfColumbia: StateRules = {
   code: "DC",
   slug: "washington-dc",
   name: "Washington, D.C.",
+  agency: "DMV",
   program: "GRAD",
   permitName: "learner permit",
   // DMV road test requirements: the "40-hour Certification of Eligibility for Provisional License", under 21

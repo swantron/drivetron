@@ -5,6 +5,7 @@ export const newMexico: StateRules = {
   code: "NM",
   slug: "new-mexico",
   name: "New Mexico",
+  agency: "MVD",
   program: "Graduated Driver's License",
   permitName: "instructional permit",
   // MVD: "Complete 50 hours of supervised driving practice, including 10 hours at night"

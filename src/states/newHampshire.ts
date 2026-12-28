@@ -8,6 +8,7 @@ export const newHampshire: StateRules = {
   code: "NH",
   slug: "new-hampshire",
   name: "New Hampshire",
+  agency: "DMV",
   program: "Youth Operator licensing",
   permitName: "practice period",
   // There's no learner's permit: teens practice from 15½ with a qualified supervisor

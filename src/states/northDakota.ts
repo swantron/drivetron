@@ -5,6 +5,7 @@ export const northDakota: StateRules = {
   code: "ND",
   slug: "north-dakota",
   name: "North Dakota",
+  agency: "DOT",
   program: "teen driver licensing",
   permitName: "learner's permit",
   // NDDOT, ages 14-15: "Must complete 50 hours of practice driving in variable conditions."

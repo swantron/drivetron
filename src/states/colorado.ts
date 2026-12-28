@@ -8,6 +8,7 @@ export const colorado: StateRules = {
   code: "CO",
   slug: "colorado",
   name: "Colorado",
+  agency: "DMV",
   program: "Graduated Driver Licensing (GDL)",
   permitName: "instruction permit",
   // CDOT: "50 hours of logged driving time (10 of the 50 hours must be at night)"

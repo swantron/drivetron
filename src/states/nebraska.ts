@@ -8,6 +8,7 @@ export const nebraska: StateRules = {
   code: "NE",
   slug: "nebraska",
   name: "Nebraska",
+  agency: "DMV",
   program: "Graduated Driver Licensing",
   permitName: "learner's permit (LPD)",
   // 50 Hour Certification: "a minimum of 50 hours ... including at least 10 hours between sunset and sunrise"

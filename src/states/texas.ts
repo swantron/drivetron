@@ -10,6 +10,7 @@ export const texas: StateRules = {
   code: "TX",
   slug: "texas",
   name: "Texas",
+  agency: "DPS",
   program: "Graduated Driver License (GDL)",
   permitName: "learner license",
   // DES150N: "30 hours of guided practice which includes at least 10 hours at nighttime"

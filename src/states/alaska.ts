@@ -8,6 +8,7 @@ export const alaska: StateRules = {
   code: "AK",
   slug: "alaska",
   name: "Alaska",
+  agency: "DMV",
   program: "provisional licensing",
   permitName: "instruction permit",
   // AS 28.15.055(2): "at least 40 hours of driving experience, including at least 10 hours of driving in

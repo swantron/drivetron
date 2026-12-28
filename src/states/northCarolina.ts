@@ -8,6 +8,7 @@ export const northCarolina: StateRules = {
   code: "NC",
   slug: "north-carolina",
   name: "North Carolina",
+  agency: "DMV",
   program: "Graduated Licensing",
   permitName: "limited learner permit",
   // G.S. 20-11(d)(5) and DL-4A: "a minimum of 60 hours", "At least 10 of the 60 hours must be at night"

@@ -8,6 +8,7 @@ export const washington: StateRules = {
   code: "WA",
   slug: "washington",
   name: "Washington",
+  agency: "DOL",
   program: "intermediate license",
   permitName: "instruction permit",
   // RCW 46.20.075(1)(e): "at least 50 hours of driving experience, 10 of which were at night"

@@ -5,6 +5,7 @@ export const vermont: StateRules = {
   code: "VT",
   slug: "vermont",
   name: "Vermont",
+  agency: "DMV",
   program: "junior operator licensing",
   permitName: "learner's permit",
   // §607(a)(3)(B): "at least 40 hours of practice behind the wheel, at least 10 of which was nighttime driving"

@@ -8,6 +8,7 @@ export const oregon: StateRules = {
   code: "OR",
   slug: "oregon",
   name: "Oregon",
+  agency: "DMV",
   program: "provisional licensing",
   permitName: "provisional instruction permit",
   // DMV: "100 hours supervised driving experience, or 50 hours if you have taken and passed an approved Driver Ed course".

@@ -8,6 +8,7 @@ export const michigan: StateRules = {
   code: "MI",
   slug: "michigan",
   name: "Michigan",
+  agency: "SOS",
   program: "Graduated Driver Licensing (GDL)",
   permitName: "Level 1 learner's license",
   // MCL 257.310e(5) and the SOS log: "no less than 50 hours of supervised driving, with 10 of those hours completed at night"

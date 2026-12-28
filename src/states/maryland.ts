@@ -8,6 +8,7 @@ export const maryland: StateRules = {
   code: "MD",
   slug: "maryland",
   name: "Maryland",
+  agency: "MVA",
   program: "Rookie Driver",
   permitName: "learner's permit",
   // MVA: "60 supervised practice driving hours, including at least 10 nighttime hours"

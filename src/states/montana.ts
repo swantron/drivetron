@@ -5,6 +5,7 @@ export const montana: StateRules = {
   code: "MT",
   slug: "montana",
   name: "Montana",
+  agency: "MVD",
   program: "Graduated Driver Licensing (GDL)",
   permitName: "learner license",
   totalMinutes: 50 * 60,

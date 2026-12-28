@@ -9,6 +9,7 @@ export const ohio: StateRules = {
   code: "OH",
   slug: "ohio",
   name: "Ohio",
+  agency: "BMV",
   program: "Probationary Driver Licensing",
   permitName: "temporary instruction permit",
   // ORC 4507.21(B)(2): "at least fifty hours of actual driving experience, with at least ten of those hours being at night"

@@ -8,6 +8,7 @@ export const maine: StateRules = {
   code: "ME",
   slug: "maine",
   name: "Maine",
+  agency: "BMV",
   program: "graduated licensing",
   permitName: "learner's permit",
   // §1304(1)(H)(2): "a minimum of 70 hours of driving, including 10 hours of night driving"

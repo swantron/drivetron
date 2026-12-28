@@ -8,6 +8,7 @@ export const indiana: StateRules = {
   code: "IN",
   slug: "indiana",
   name: "Indiana",
+  agency: "BMV",
   program: "Graduated Driver Licensing",
   permitName: "learner's permit",
   // State Form 54706: "fifty (50) hours of supervised driving practice, ten (10) of which included nighttime driving practice"

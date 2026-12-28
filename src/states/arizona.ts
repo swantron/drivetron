@@ -8,6 +8,7 @@ export const arizona: StateRules = {
   code: "AZ",
   slug: "arizona",
   name: "Arizona",
+  agency: "ADOT MVD",
   program: "Class G graduated license",
   permitName: "graduated instruction permit",
   // A.R.S. 28-3174(A)(3)(c): "at least thirty hours of supervised driving practice and that at least ten ... were at night"

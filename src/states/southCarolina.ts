@@ -5,6 +5,7 @@ export const southCarolina: StateRules = {
   code: "SC",
   slug: "south-carolina",
   name: "South Carolina",
+  agency: "DMV",
   program: "graduated licensing",
   permitName: "beginner's permit",
   // SCDMV: "at least 40 hours, including ten hours of night driving"

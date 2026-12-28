@@ -5,6 +5,7 @@ export const iowa: StateRules = {
   code: "IA",
   slug: "iowa",
   name: "Iowa",
+  agency: "DOT",
   program: "Graduated Driver's License",
   permitName: "instruction permit",
   // 321.180B(2)(a): "a total of twenty hours of street or highway driving of which two hours were conducted after sunset and before sunrise"

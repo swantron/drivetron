@@ -5,6 +5,7 @@ export const rhodeIsland: StateRules = {
   code: "RI",
   slug: "rhode-island",
   name: "Rhode Island",
+  agency: "DMV",
   program: "graduated licensing",
   permitName: "limited instruction permit",
   // DMV: "a minimum of 50 hours of driving experience with a supervising driver with 10 of those hours at night"

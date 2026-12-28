@@ -5,6 +5,7 @@ export const wyoming: StateRules = {
   code: "WY",
   slug: "wyoming",
   name: "Wyoming",
+  agency: "DOT",
   program: "graduated driver licensing",
   permitName: "learner's permit",
   // WYDOT: "50 actual driving hours behind the wheel of a vehicle, including 10 hours of night driving"

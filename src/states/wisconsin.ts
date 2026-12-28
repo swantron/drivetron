@@ -8,6 +8,7 @@ export const wisconsin: StateRules = {
   code: "WI",
   slug: "wisconsin",
   name: "Wisconsin",
+  agency: "DMV",
   program: "Graduated Driver Licensing (GDL)",
   permitName: "instruction permit",
   // 343.06(1)(cm): "at least 50 hours of behind-the-wheel driving experience, at least 10 hours of which were during hours of darkness"

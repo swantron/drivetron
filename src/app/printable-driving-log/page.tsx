@@ -5,7 +5,7 @@ import { SITE_URL, socialMeta } from "@/lib/site";
 import { PAYWALL_ON } from "@/lib/pricing";
 import { PriceLine, SiteFooter, SiteHeader, START_HREF } from "@/components/public/SiteChrome";
 import { PrintButton } from "@/components/public/PrintButton";
-import { LogSheet, type ExampleRow } from "@/components/public/LogSheet";
+import { EXAMPLE_ROWS, LogSheet } from "@/components/public/LogSheet";
 
 /**
  * The any-state blank log, for the searches that don't name a state ("driving log sheet", "50 hour
@@ -14,9 +14,17 @@ import { LogSheet, type ExampleRow } from "@/components/public/LogSheet";
  */
 
 const PATH = "/printable-driving-log";
-const TITLE = "Free printable driving log sheet for teen drivers, any state | Drivetron";
 const withHours = STATES_BY_NAME.filter((s) => !s.noHours);
 const hourCounts = [...new Set(withHours.map((s) => s.totalMinutes / 60))].sort((a, b) => a - b);
+// People search by the hour count ("40 hour driving log", "50 hour driving log printable") and for a sheet
+// "filled out", so the title names the three most common counts (40, 50, 60) and the example
+const common = hourCounts
+  .map((h) => ({ h, n: withHours.filter((s) => s.totalMinutes === h * 60).length }))
+  .sort((a, b) => b.n - a.n)
+  .slice(0, 3)
+  .map((c) => c.h)
+  .sort((a, b) => a - b);
+const TITLE = `Free printable driving log sheet (${common.slice(0, -1).join(", ")} or ${common.at(-1)} hours), with a filled-out example | Drivetron`;
 const DESCRIPTION = `A free blank supervised driving log sheet to print: date, times, conditions, total and night time, supervisor initials and signatures. Works for any state's ${hourCounts[0]} to ${hourCounts.at(-1)} hours, with an example filled out and a sheet for each state.`;
 
 export const metadata: Metadata = {
@@ -26,15 +34,6 @@ export const metadata: Metadata = {
   ...socialMeta(TITLE, DESCRIPTION, PATH),
   robots: { index: true, follow: true },
 };
-
-/** An illustration of a kept sheet, not anyone's real drives */
-const EXAMPLE: ExampleRow[] = [
-  { date: "3/2", start: "4:10 pm", end: "5:05 pm", notes: "Parking lot, quiet streets: turns, stops", total: "0:55", night: "0:00", initials: "K.M." },
-  { date: "3/4", start: "6:30 pm", end: "7:40 pm", notes: "Two-lane roads after dark, headlights", total: "1:10", night: "0:55", initials: "K.M." },
-  { date: "3/7", start: "9:00 am", end: "10:15 am", notes: "Highway: merging, lane changes", total: "1:15", night: "0:00", initials: "D.M." },
-  { date: "3/9", start: "5:20 pm", end: "5:50 pm", notes: "Rain: following distance, wipers", total: "0:30", night: "0:00", initials: "K.M." },
-  { date: "3/12", start: "8:00 pm", end: "9:00 pm", notes: "Night, city streets, parallel parking", total: "1:00", night: "1:00", initials: "D.M." },
-];
 
 const ownLog = STATES_BY_NAME.filter((s) => s.practiceLog);
 const listNames = (names: string[]) => (names.length <= 1 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`);
@@ -146,7 +145,7 @@ export default function PrintableDrivingLogPage() {
                 fields={["Teen driver", "State", "Permit issued"]}
                 notes="Night time is the part of each drive after sunset."
                 footer="Example only."
-                example={EXAMPLE}
+                example={EXAMPLE_ROWS}
               />
             </div>
           </section>

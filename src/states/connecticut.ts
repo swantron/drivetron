@@ -5,6 +5,7 @@ export const connecticut: StateRules = {
   code: "CT",
   slug: "connecticut",
   name: "Connecticut",
+  agency: "DMV",
   program: "teen driver licensing",
   permitName: "learner's permit",
   // DMV: "40 hours of practice driving", in any combination of commercial, secondary, or parent instruction

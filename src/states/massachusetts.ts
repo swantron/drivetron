@@ -5,6 +5,7 @@ export const massachusetts: StateRules = {
   code: "MA",
   slug: "massachusetts",
   name: "Massachusetts",
+  agency: "RMV",
   program: "Junior Operator License (JOL)",
   permitName: "learner's permit",
   // RMV: "at least an additional 40 hours of supervised, behind-the-wheel driving as shown by a certified statement by a parent or guardian"
