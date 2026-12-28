@@ -3,7 +3,8 @@ import type { StateRules } from "./types";
 /**
  * Sources: PennDOT "Young Driver" page (the Graduated Driver Licensing law), its fact sheet "What You Need
  * To Know About Pennsylvania's Young Driver Law", the Parent or Guardian Certification Form (DL-180C,
- * rev. 6-25) and the Non-Commercial Learner's Permit Application (DL-180).
+ * rev. 6-25), the Non-Commercial Learner's Permit Application (DL-180), and the Parent or Guardian Consent
+ * Form (DL-180TD, rev. 12-26), which restates the 65 hours, 10 at night and 5 in bad weather (rechecked 2026-12-27).
  */
 export const pennsylvania: StateRules = {
   code: "PA",
@@ -54,6 +55,9 @@ export const pennsylvania: StateRules = {
       title: "Step 1: Learner's permit",
       points: [
         "From age 16, after a physical examination, vision screening, and knowledge test.",
+        // DL-180TD: "Sign this form ONLY in the presence of a Notary or the Driver's License Examiner"; people search
+        // for it by name ("parent or guardian consent form dl 180td", Search Console 2026-12-27)
+        "Under 18, a parent or guardian signs the Parent or Guardian Consent Form (DL-180TD), only in front of a notary or the driver license examiner. On it they consent to the application and acknowledge the 65 supervised hours (10 at night, 5 in bad weather) needed before the road test.",
         "An experienced, licensed driver 21 or older rides along at all times.",
         "Valid for one year, with extensions for teens who need more practice time. To extend or replace it, mail form DL-31 to PennDOT with the $6 fee; under 18, a parent or guardian signs it and it's notarized.",
         "No road test within three years of the physical exam means starting over with a new permit application and knowledge test.",
@@ -97,9 +101,13 @@ export const pennsylvania: StateRules = {
       url: "https://www.pa.gov/content/dam/copapwp-pagov/en/penndot/documents/public/dvspubsforms/bdl/bdl-form/dl-180c.pdf",
     },
     {
+      label: "PennDOT DL-180TD: Parent or Guardian Consent Form (rev. 12-26)",
+      url: "https://www.pa.gov/content/dam/copapwp-pagov/en/penndot/documents/public/dvspubsforms/bdl/bdl-form/dl-180td.pdf",
+    },
+    {
       label: "PennDOT DL-180: Non-Commercial Learner's Permit Application",
       url: "https://www.pa.gov/content/dam/copapwp-pagov/en/penndot/documents/public/dvspubsforms/bdl/bdl-form/dl-180.pdf",
     },
   ],
-  verified: "2026-11-30",
+  verified: "2026-12-27",
 };
