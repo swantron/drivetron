@@ -25,6 +25,17 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Safari ignores padding on its own menus, so they come out half the height of the other fields.
+   Unlayered, to win over the fields' px-3; the arrow is gray-500, which shows on light and dark. */
+select {
+  appearance: none;
+  padding-right: 2.25rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%236b7280' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 8 4 4 4-4'/%3E%3C/svg%3E");
+  background-position: right 0.6rem center;
+  background-repeat: no-repeat;
+  background-size: 1.25rem;
+}
+
 /* The printed log is always black on white, whatever the phone's theme */
 @media print {
   :root {

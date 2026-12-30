@@ -127,6 +127,11 @@ the owner of a family log that has no drives 2 to 30 days after it was created, 
 supervising adult (never a teen). `reminders/{familyId}` records that it went (server-only: no rule
 matches it), so each family gets it once. It sends through Resend as support@drivetron.app.
 
+**Don't uninstall Resend in Vercel.** The Resend account was created through the Vercel Marketplace, and
+uninstalling it there permanently deletes the account, including this domain and its key
+(https://resend.com/docs/guides/vercel-marketplace-integration). Nothing runs on Vercel, but the Vercel
+account has to stay open for these emails to send.
+
 Setup, once:
 
 1. In Resend, add the domain `drivetron.app` and put its DNS records (DKIM on `resend._domainkey`, and

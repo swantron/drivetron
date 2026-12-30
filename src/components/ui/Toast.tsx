@@ -34,7 +34,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={{ showToast }}>
       {children}
-      <div className="pointer-events-none fixed bottom-4 right-4 z-50 flex flex-col-reverse gap-2">
+      {/* Clear of the tab bar (AppShell's BottomNav), so a message never covers a tab */}
+      <div className="pointer-events-none fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+5rem)] z-50 flex flex-col-reverse gap-2">
         {toasts.map((toast) => {
           const styles =
             toast.type === "success"
