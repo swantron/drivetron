@@ -5,6 +5,7 @@ import { FORM_STATES, countLimitText, formSlug, getStateByForm, holdText, hoursT
 import type { StateRules } from "@/states/types";
 import { SITE_URL, socialMeta } from "@/lib/site";
 import { PAYWALL_ON } from "@/lib/pricing";
+import { Questions } from "@/components/public/Questions";
 import { PriceLine, SiteFooter, SiteHeader, startHref } from "@/components/public/SiteChrome";
 
 /**
@@ -38,6 +39,7 @@ const namesNumber = (s: StateRules) => formLabel(s).toLowerCase().includes(formN
 const fullName = (s: StateRules) => (namesNumber(s) ? formLabel(s) : `${formLabel(s)} (${formNumber(s)})`);
 
 function titleOf(s: StateRules): string {
+  if (s.formGuide!.searchTitle) return s.formGuide!.searchTitle;
   return namesNumber(s)
     ? `${s.name} ${formLabel(s)}: how to fill it in`
     : `${s.name} ${formNumber(s)}: how to fill in the ${formLabel(s)}`;
@@ -147,6 +149,8 @@ export default async function FormPage({ params }: Props) {
             )}
           </section>
         )}
+
+        <Questions items={(s.questions ?? []).filter((x) => x.on === "form")} className="mt-8" />
 
         <section className="mt-10 rounded-2xl bg-emerald-50 p-6 dark:bg-emerald-950">
           <h2 className="text-xl font-bold">Keep the record behind the form</h2>

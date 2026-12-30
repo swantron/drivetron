@@ -43,12 +43,47 @@ export const ohio: StateRules = {
   formGuide: {
     form: { label: "BMV 5791: Fifty-Hour Affidavit (PDF)", url: "https://dam.assets.ohio.gov/image/upload/publicsafety.ohio.gov/bmv5791.pdf" },
     title: "How to fill in Ohio's Fifty-Hour Affidavit (BMV 5791)",
+    // Search Console: "50 hour affidavit ohio", "ohio bmv 50 hour affidavit", "bmv 5791 form"
+    searchTitle: "Ohio 50-Hour Affidavit, form BMV 5791: how to fill it in",
     steps: [
       "BMV 5791 has its own Supervised Driving Log: 50 hours, 40 in daytime and 10 at night, with each supervising adult's Ohio driver license number. Copy each drive's date and day and night minutes from Drivetron, and add the license numbers yourself (Drivetron doesn't keep them).",
       "Ohio also accepts the hours logged in its RoadReady Ohio app instead of the paper log.",
       "A parent, guardian, or custodian signs the affidavit in front of a notary. Bring it to the driving test.",
     ],
   },
+  // From BMV 5791 (rev. 9/25), the BMV's under-18 page and ORC 4507.21, read 2026-12-30
+  questions: [
+    {
+      on: "form",
+      q: "Does the 50-hour affidavit have to be notarized?",
+      a: "Yes. The adult signs it in front of a notary, who completes and seals the bottom of the first page. Don't sign it beforehand.",
+    },
+    {
+      on: "form",
+      q: "Who can sign the BMV 5791?",
+      a: "A parent, guardian, or custodian, or a person over 21 acting in their place. For a limited-term license, it has to be the adult who supervised the driving, with a valid Ohio license.",
+    },
+    {
+      on: "form",
+      q: "Do I have to fill in the driving log on page 2?",
+      a: "The affidavit swears that the hours were recorded in that log, so yes, or use the state's RoadReady Ohio app instead. Each line asks for the date, the supervising driver's name and Ohio license number, the start and end times, and the day and night time.",
+    },
+    {
+      on: "form",
+      q: "Do driver's ed hours count toward the 50?",
+      a: "No. The BMV asks for the 50 hours in addition to driver education, which has its own 8 hours of driving.",
+    },
+    {
+      on: "form",
+      q: "Do 18- to 20-year-olds need the affidavit?",
+      a: "Yes. Ohio law asks for it from everyone under 21 applying for a license.",
+    },
+    {
+      on: "form",
+      q: "Where do I turn it in?",
+      a: "Bring the completed, notarized form to the driving test appointment.",
+    },
+  ],
   notAffiliatedWith: "the State of Ohio, the Ohio Department of Public Safety, or the Bureau of Motor Vehicles (BMV)",
   defaultLocation: { lat: 39.9612, lng: -82.9988 },
   stages: [

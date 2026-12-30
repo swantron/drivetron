@@ -1,4 +1,4 @@
-import { DEFAULT_STATE, STATES, aState, countLimitText, formTitle, holdDays, getState, getStateBySlug, holdText, nightRangeText } from "@/states";
+import { DEFAULT_STATE, FORM_STATES, STATES, aState, countLimitText, formTitle, holdDays, getState, getStateBySlug, holdText, nightRangeText } from "@/states";
 import { computeProgress } from "@/utils/progress";
 
 describe("state rules", () => {
@@ -225,6 +225,14 @@ describe("state rules", () => {
     for (const s of STATES) {
       expect(s.formGuide?.steps.length, s.name).toBeGreaterThan(0);
       expect(s.formGuide!.title, s.name).toMatch(new RegExp(s.name));
+    }
+  });
+
+  it("puts each question on a page the state has, once", () => {
+    for (const s of STATES) {
+      const qs = s.questions ?? [];
+      expect(new Set(qs.map((x) => x.q)).size, s.name).toBe(qs.length);
+      if (qs.some((x) => x.on === "form")) expect(FORM_STATES, s.name).toContain(s);
     }
   });
 

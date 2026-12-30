@@ -1,6 +1,7 @@
 import { defaultCache } from "@serwist/next/worker";
 import type { PrecacheEntry, SerwistGlobalConfig } from "serwist";
 import { Serwist } from "serwist";
+import { pageForDataFile } from "@/lib/pageData";
 
 declare global {
   interface WorkerGlobalScope extends SerwistGlobalConfig {
@@ -42,8 +43,20 @@ self.addEventListener("fetch", (event) => {
   if (bypass(new URL(event.request.url))) event.stopImmediatePropagation();
 });
 
+// A page's data file opened as if it were a page (see pageForDataFile): go to the page.
+const manifest = self.__SW_MANIFEST ?? [];
+const pages = new Set(manifest.map((entry) => (typeof entry === "string" ? entry : entry.url)));
+self.addEventListener("fetch", (event) => {
+  if (event.request.mode !== "navigate") return;
+  const url = new URL(event.request.url);
+  const page = url.origin === self.location.origin ? pageForDataFile(url, pages) : null;
+  if (!page) return;
+  event.stopImmediatePropagation();
+  event.respondWith(Response.redirect(new URL(page, url.origin).href, 302));
+});
+
 const serwist = new Serwist({
-  precacheEntries: self.__SW_MANIFEST,
+  precacheEntries: manifest,
   precacheOptions: {
     // Query strings carry ids (/fleet?van=…, /vehicles/detail?id=…), not
     // different pages, so /fleet?van=x is served the precached /fleet.
@@ -62,4 +75,19 @@ serwist.addEventListeners();
 // NetworkOnly rule above nothing sensitive goes back in.
 self.addEventListener("activate", (event) => {
   event.waitUntil(Promise.all(["cross-origin", "others"].map((name) => caches.delete(name))));
+});
+
+// Someone already looking at a data file got there from an older copy of the app, and that page runs none of our code, so
+// only a new worker can move them on. Opening it made the browser check for one.
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    (async () => {
+      await self.clients.claim();
+      for (const client of await self.clients.matchAll({ type: "window" })) {
+        const page = pageForDataFile(new URL(client.url), pages);
+        // Not awaited: the page can't load until this worker has finished activating
+        if (page) client.navigate(page).catch(() => {});
+      }
+    })()
+  );
 });

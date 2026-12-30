@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { STATES, aState, countLimitText, formTitle, getStateBySlug, holdText, nightRangeText, requirementText, upperFirst } from "@/states";
+import { FORM_STATES, STATES, aState, countLimitText, formSlug, formTitle, getStateBySlug, holdText, nightRangeText, requirementText, upperFirst } from "@/states";
 import type { StateRules } from "@/states";
 import { socialMeta } from "@/lib/site";
 import { PAYWALL_ON } from "@/lib/pricing";
 import { PriceLine, SiteFooter, SiteHeader, startHref } from "@/components/public/SiteChrome";
 import { EXAMPLE_ROWS, LogSheet } from "@/components/public/LogSheet";
+import { Questions } from "@/components/public/Questions";
 import { SheetDownload } from "@/components/public/SheetDownload";
 import { SHEET_IMAGE_SIZE, sheetImage } from "@/lib/sheet";
 
@@ -55,6 +56,8 @@ export default async function PrintableLogPage({ params }: Props) {
   // Pennsylvania and Alaska count bad-weather driving, so the sheet needs somewhere to mark it
   const weatherColumn = !!(s.weatherMinutes || s.challengingMinutes);
   const limit = countLimitText(s);
+  // People search for "60 hour driving log filled out"
+  const hours = !s.noHours && s.totalMinutes % 60 === 0 ? `${s.totalMinutes / 60}-hour ` : "";
   // Massachusetts and Mississippi need no night hours; a state with no hours at all still gets one, as a record
   const nightColumn = s.nightMinutes > 0 || !!s.noHours;
   // The blank sheet and the filled-out example below it are the same sheet
@@ -119,6 +122,16 @@ export default async function PrintableLogPage({ params }: Props) {
                 {s.certification.label}
               </a>
               . This log is the record behind it.
+              {FORM_STATES.includes(s) && (
+                <>
+                  {" "}
+                  See{" "}
+                  <Link href={`/${s.slug}/${formSlug(s)}`} className="text-emerald-700 underline dark:text-emerald-400">
+                    how to fill in {s.formName}
+                  </Link>
+                  .
+                </>
+              )}
             </p>
           )}
           <SheetDownload slug={s.slug} name={`${s.name} driving log`} />
@@ -144,7 +157,7 @@ export default async function PrintableLogPage({ params }: Props) {
 
         {/* For the "driving log filled out" searches: the same sheet with a few drives on it */}
         <section className="mt-10 print:hidden">
-          <h2 className="text-2xl font-bold">Example: {aState(s.name)} driving log filled out</h2>
+          <h2 className="text-2xl font-bold">Example: {aState(s.name)} {hours}driving log filled out</h2>
           <p className="mt-2 text-gray-700 dark:text-gray-300">
             Fill in a row after every drive, with the total time and {nightColumn ? "how much of it was after dark" : "what you practiced"}, and
             have the supervising adult initial it. Add up each page at the bottom and carry the running total to the next.
@@ -154,6 +167,8 @@ export default async function PrintableLogPage({ params }: Props) {
             <LogSheet {...sheet} title={`${s.name} Practice Driving Log (example)`} footer="Example only, not anyone's real drives." example={EXAMPLE_ROWS} />
           </div>
         </section>
+
+        <Questions items={(s.questions ?? []).filter((x) => x.on === "log")} className="mt-10 print:hidden" />
 
         <section className="mt-10 rounded-2xl bg-emerald-50 p-6 print:hidden dark:bg-emerald-950">
           <h2 className="text-xl font-bold">Rather not add it up by hand?</h2>

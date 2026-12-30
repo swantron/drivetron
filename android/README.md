@@ -99,12 +99,12 @@ aren't verified, so a join request from one carries no email (firestore.rules).
 
 - **App name:** Drivetron: Teen Driving Log
 - **Short description (80):** Supervised driving log for teen permit practice hours, day and night, any state.
-  (Proposed 2026-12-28 to add "supervised" and "practice hours"; live since 2026-12-15:
+  (Approved and live 2026-12-28, to add "supervised" and "practice hours"; before that:
   "Teen driving log for permit hours: day & night, your state's rules, every phone.")
 - **Category:** Education (alternative: Auto & Vehicles). **Contact:** support@drivetron.app.
   **Privacy policy:** https://drivetron.app/privacy
-- **Full description** (paste without the `> ` marks; about 3,800 of the 4,000 characters; proposed
-  2026-12-28). The first version was rejected on
+- **Full description** (paste without the `> ` marks; about 3,800 of the 4,000 characters; live
+  since 2026-12-28). The first version was rejected on
   2026-12-07 under the Misleading Claims policy ("Missing Source Link for Government Information"): Play wants the
   official source for every state's rules in the description, and the not-a-government disclaimer up front. Keep both
   when editing it, and add a state's agency here when adding a state. In the app, `OfficialSource` shows the same next
@@ -196,10 +196,11 @@ aren't verified, so a join request from one carries no email (firestore.rules).
 
 - **Collected:** name, email address, user IDs (account); approximate location (one reading per drive,
   rounded to about 1 km, for sunset times); other user-generated content (drives, notes, learner
-  details including date of birth). All for app functionality and account management.
+  details including date of birth); purchase history (unlocks bought through Google Play). All for app
+  functionality and account management.
 - **Shared with third parties:** no. **Encrypted in transit:** yes. **Deletion:** users can request
   deletion in the app or at https://drivetron.app/delete-account; the family owner can delete the whole log in the app.
-- **No ads**, no analytics SDKs, no purchases inside the Android app.
+- **No ads**, no analytics SDKs.
 
 ## Content rating and audience
 

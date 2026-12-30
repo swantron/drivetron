@@ -43,6 +43,34 @@ export const georgia: StateRules = {
       "There's no log to turn in. Keep Drivetron's printed log as the record behind the signature.",
     ],
   },
+  // From the DDS pages in `sources`, read 2026-12-30
+  questions: [
+    {
+      on: "form",
+      q: "Can I download the DDS-7?",
+      a: "DDS provides the affidavit at its offices, and it's signed there, so there's nothing to print beforehand. What to bring is the total: at least 40 hours, 6 of them at night.",
+    },
+    {
+      on: "log",
+      q: "Does Georgia require a driving log?",
+      a: "No. DDS says no log is required for supervised driving. Someone does have to swear to at least 40 hours, 6 at night, so a log is how you know the number is true.",
+    },
+    {
+      on: "log",
+      q: "Who swears to the 40 hours?",
+      a: "A parent, a guardian, or a DDS-certified driver education instructor, when the teen applies for the Class D license.",
+    },
+    {
+      on: "log",
+      q: "Do driver's ed hours count toward the 40?",
+      a: "No. DDS asks for 40 hours of other driving experience, on top of the 6 hours behind the wheel that come with driver education.",
+    },
+    {
+      on: "log",
+      q: "Do drivers 18 and over need the 40 hours?",
+      a: "Yes. For the road test, DDS has applicants 18 and over sign an affidavit confirming 40 hours of supervised driving, 6 at night.",
+    },
+  ],
   notAffiliatedWith: "the State of Georgia or the Georgia Department of Driver Services (DDS)",
   defaultLocation: { lat: 33.749, lng: -84.388 },
   stages: [
@@ -69,6 +97,8 @@ export const georgia: StateRules = {
   sources: [
     { label: "Georgia DDS Drivers Manual: Section 6, Teen Driving Laws", url: "https://dds.georgia.gov/book/export/html/33676" },
     { label: "Georgia DDS: 40-Hour Parent/Teen Driving Guide", url: "https://dds.georgia.gov/book/export/html/34836" },
+    { label: "Georgia DDS: Driver Education FAQs", url: "https://dds.georgia.gov/driver-education-faqs" },
+    { label: "Georgia DDS: Road Test", url: "https://dds.georgia.gov/testing-and-training/road-test" },
   ],
   verified: "2026-11-18",
 };

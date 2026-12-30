@@ -43,6 +43,39 @@ export const maryland: StateRules = {
       "Bring the completed log, the certification page, and the learner's permit to the driving test.",
     ],
   },
+  // From the Rookie Driver Manual (RD-006, 10/26), read 2026-12-30: "Practice Log" and "Certification for Rookie Drivers"
+  questions: [
+    {
+      on: "log",
+      q: "Is there an official MVA driving log?",
+      a: "Yes. It's the Practice Log at the back of the Rookie Driver Manual (RD-006), the booklet that comes with every learner's permit. The MVA also suggests the RoadReady app for recording hours.",
+    },
+    {
+      on: "log",
+      q: "Can I hand in this sheet instead of the MVA's?",
+      a: "Plan on the MVA's own. The manual asks for its completed log and signed certification page, with the learner's permit, at the driving test. Use this sheet in the car, then copy the drives over.",
+    },
+    {
+      on: "log",
+      q: "Do driver's ed hours count toward the 60?",
+      a: "No. The certification page says the 60 hours are in addition to the 6 hours behind the wheel in driver education.",
+    },
+    {
+      on: "log",
+      q: "What counts as night driving in Maryland?",
+      a: "From 30 minutes before sunset until 30 minutes after sunrise. At least 10 of the 60 hours have to fall in that window.",
+    },
+    {
+      on: "log",
+      q: "Who signs for the hours?",
+      a: "A parent, guardian, mentor, or coach signs the certification page under penalty of perjury and adds their driver's license number.",
+    },
+    {
+      on: "log",
+      q: "What if the new driver is 25 or older?",
+      a: "Then it's 14 hours of practice, 3 of them at night, instead of 60 and 10.",
+    },
+  ],
   notAffiliatedWith: "the State of Maryland or the Maryland Motor Vehicle Administration (MVA)",
   defaultLocation: { lat: 38.9784, lng: -76.4922 },
   stages: [

@@ -3,6 +3,13 @@ export interface Link {
   url: string;
 }
 
+/** A question people search for, answered from the state's `sources`: on its form page or its printable-log page */
+export interface StateQuestion {
+  on: "form" | "log";
+  q: string;
+  a: string;
+}
+
 /**
  * One state's supervised-practice rules for teen drivers. Everything the app shows or computes
  * for a log comes from here, and every figure must be traceable to an entry in `sources`.
@@ -96,7 +103,11 @@ export interface StateRules {
     steps: string[];
     /** The fillable form itself, when the state publishes one (not, say, a guide or a statute) */
     form?: Link;
+    /** The form page's title, when people search for the form in other words than its label ("50 hour affidavit") */
+    searchTitle?: string;
   };
+  /** Set where Search Console shows the searches, like `nextLicense`; each question goes on one page only */
+  questions?: StateQuestion[];
   /**
    * The license after the permit, when people search for its rules by name ("provisional license
    * ri rules"): `name` is their word for it, and `stage` indexes the entry in `stages` that holds
