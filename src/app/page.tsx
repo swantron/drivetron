@@ -126,7 +126,7 @@ export default function LandingPage() {
               <PlayLink className="mt-2" />
               <p className="mt-4 text-sm text-gray-600 dark:text-gray-400">
                 Already invited? Open the link the other parent sent you, or{" "}
-                <Link href={JOIN_HREF} className="font-medium text-emerald-700 underline dark:text-emerald-400">
+                <Link href={JOIN_HREF} prefetch={false} className="font-medium text-emerald-700 underline dark:text-emerald-400">
                   join with a code
                 </Link>
                 . Each family shares one log.

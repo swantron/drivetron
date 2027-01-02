@@ -167,6 +167,8 @@ const bots = new Map();
 const pages = new Map();
 const aiPages = new Map();
 const startTaps = new Map();
+const signUps = [];
+const leftFor = new Map();
 const scans = new Map();
 const pdfs = new Map();
 const days_ = new Map();
@@ -181,11 +183,11 @@ for (const r of all) {
   } catch {
     continue;
   }
-  // A tap on a Start button is a client-side navigation: Next fetches the login page's data from the page it was on
-  // (the referer): /login.txt before Next 16, /login/__next.login.__PAGE__.txt from it (2026-12-27; it also fetches
-  // the _tree and _index segments, so only the page segment counts). Start links don't prefetch (from 2026-12-25),
-  // so each fetch is a tap; a /login page load with a referer on the site is one opened in a new tab or without
-  // JavaScript.
+  // A Start button opens /login?next=/setup…, and the login page then makes requests of its own, so a request whose
+  // referer is that page is a sign-up someone opened. Fetches of the login page's data aren't: until 2027-01 the
+  // header's "Sign in" link prefetched it on every public page, and this report counted each one as a Start tap.
+  // Those fetches (/login.txt before Next 16, /login/__next.login.__PAGE__.txt from it) and /login page loads only
+  // say which page a sign-up was opened from.
   const internalFrom = (() => {
     try {
       const ref = new URL(r.referer);
@@ -198,8 +200,17 @@ for (const r of all) {
   // an account (seen 2026-12-25), so only the public pages count.
   const fromApp = /^\/(login|home|drives|log|family|setup|about|delete-account)(\/|$)/.test(internalFrom ?? "");
   const loginData = url.pathname === "/login.txt" || url.pathname === "/login/__next.login.__PAGE__.txt";
-  const startTap = (loginData || url.pathname === "/login") && !!internalFrom && !fromApp;
-  if (ASSET.test(url.pathname) && !(startTap && loginData)) continue;
+  const ua = r.userAgent ?? "";
+  const person = !fromWorker(r) && !BOTS.some(([, re]) => re.test(ua)) && !sweepers.has(ua) && ranScripts.has(dayKey(r));
+  if (person && internalFrom === "/login") {
+    const next = new URL(r.referer).searchParams.get("next") ?? "";
+    if (/^\/setup(\?|$)/.test(next)) signUps.push({ ua, next, at: Date.parse(r.timestamp) });
+  }
+  if (person && (loginData || url.pathname === "/login") && internalFrom && !fromApp) {
+    if (!leftFor.has(ua)) leftFor.set(ua, []);
+    leftFor.get(ua).push({ page: internalFrom, at: Date.parse(r.timestamp) });
+  }
+  if (ASSET.test(url.pathname)) continue;
   // Only pages actually served count. Missing pages and redirects are almost all scanners probing
   // for /.env, /wp-admin and the like (a real visitor's redirect is followed by the 200 it lands on)
   if (!served(r)) {
@@ -212,7 +223,6 @@ for (const r of all) {
     precache++;
     continue;
   }
-  const ua = r.userAgent ?? "";
   const bot = BOTS.find(([, re]) => re.test(ua));
   if (bot) {
     tally(bots, bot[0]);
@@ -231,8 +241,6 @@ for (const r of all) {
     tally(pdfs, url.pathname);
     continue;
   }
-  if (startTap) tally(startTaps, internalFrom);
-  if (loginData) continue;
   // The QR code on a printed sheet (scanUrl in src/lib/sheet.ts)
   const from = url.searchParams.get("from");
   if ((from === "sheet" || from === "log") && !internalFrom) tally(scans, `${from === "sheet" ? "blank sheet" : "log printed from the app"}  ${url.pathname}`);
@@ -244,6 +252,17 @@ for (const r of all) {
   if (["ChatGPT", "Claude", "Perplexity", "Copilot"].includes(source)) tally(aiPages, `${source}  ${url.pathname}`);
 }
 
+// One sign-up is many requests: the same browser string within half an hour is one
+const HALF_HOUR = 30 * 60_000;
+const lastOpen = new Map();
+for (const s of signUps.sort((a, b) => a.at - b.at)) {
+  const again = s.at - (lastOpen.get(s.ua) ?? 0) < HALF_HOUR;
+  lastOpen.set(s.ua, s.at);
+  if (again) continue;
+  const from = (leftFor.get(s.ua) ?? []).filter((l) => l.at <= s.at + 5_000 && s.at - l.at < HALF_HOUR).sort((a, b) => a.at - b.at).at(-1);
+  tally(startTaps, from?.page ?? `(opened directly) ${s.next.split("&")[0]}`);
+}
+
 console.log(`Drivetron traffic, last ${days} day${days === 1 ? "" : "s"} (from ${since.slice(0, 16)} UTC)`);
 console.log(`page views by people: ${views}   (log entries read: ${all.length})`);
 console.log(`service worker precache requests: ${precache}   (each new or updated install fetches every page)`);
@@ -251,7 +270,7 @@ console.log(`redirects and missing pages: ${probes}   (mostly scanners probing f
 print("Where visits came from", sources);
 print("AI assistants: pages they sent people to", aiPages);
 print("Top pages", pages);
-print("Start taps, by the page they were on", startTaps);
+print("Sign-ups opened (Start or join taps), by the page they were on", startTaps);
 print("QR codes scanned, by the paper they were on", scans);
 print("PDFs opened", pdfs);
 print("Page views per day (UTC)", days_, 31, (a, b) => a[0].localeCompare(b[0]));

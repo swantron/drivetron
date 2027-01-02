@@ -103,8 +103,7 @@ export function LicenseDateCalculator({ states }: { states: CalcRules[] }) {
               )}
             </p>
             {/* The moment the date is on screen is when a log is worth starting, so the link is here and carries
-                what was typed (setup fills in the state, permit date and hours so far). No prefetch: the
-                traffic report counts taps by their /login.txt fetch. */}
+                what was typed (setup fills in the state, permit date and hours so far). */}
             <div className="mt-4 border-t border-gray-200 pt-4 dark:border-gray-800">
               <Link
                 href={startHref(s.slug, { permit, hours: Number(done) || 0 })}

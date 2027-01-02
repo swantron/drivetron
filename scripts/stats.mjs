@@ -10,7 +10,7 @@
  * Reads Firestore over REST with `gcloud auth print-access-token`; no service account key needed.
  */
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 const PROJECT = "mt-services-swantron";
 const BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
@@ -68,9 +68,15 @@ async function list(path, mask) {
   return out;
 }
 
-// The Play review account's made-up family (scripts/seed-review.mjs) isn't a customer
-const families = (await list("families", ["createdAt", "learners", "learnerName", "state", "members"])).filter((d) => idOf(d) !== "playReview");
-const payments = await list("payments", ["amount", "currency", "livemode", "matched", "at", "familyId", "learnerId", "source"]);
+// Not customers: the Play review account's made-up family (scripts/seed-review.mjs), and logs made to test the
+// live site. Those are STATS_TEST_LOGS in .env.local, family ids separated by commas (this repo is public).
+const envFile = new URL("../.env.local", import.meta.url);
+const testLogs = (/^STATS_TEST_LOGS=(.*)$/m.exec(existsSync(envFile) ? readFileSync(envFile, "utf8") : "")?.[1] ?? "").split(",").map((id) => id.trim()).filter(Boolean);
+const skip = new Set(["playReview", ...testLogs]);
+const allFamilies = await list("families", ["createdAt", "learners", "learnerName", "state", "members"]);
+const allPayments = await list("payments", ["amount", "currency", "livemode", "matched", "at", "familyId", "learnerId", "source"]);
+const families = allFamilies.filter((d) => !skip.has(idOf(d)));
+const payments = allPayments.filter((d) => !skip.has(fieldsOf(d).familyId));
 
 const now = Date.now();
 const DAY = 86_400_000;
@@ -118,7 +124,8 @@ const byState = {};
 for (const r of rows) byState[r.state] = (byState[r.state] ?? 0) + 1;
 
 console.log(`Drivetron stats  ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC`);
-console.log(`(paywall applies to logs created from ${new Date(FREE_FOREVER_BEFORE).toISOString().slice(0, 10)}; free ${FREE_MINUTES / 60}h per learner)\n`);
+console.log(`(paywall applies to logs created from ${new Date(FREE_FOREVER_BEFORE).toISOString().slice(0, 10)}; free ${FREE_MINUTES / 60}h per learner)`);
+console.log(testLogs.length ? `(leaves out test logs: ${allFamilies.filter((d) => testLogs.includes(idOf(d))).length} families, ${allPayments.length - payments.length} payments)\n` : "(no test logs left out: set STATS_TEST_LOGS in .env.local)\n");
 
 console.log("Families");
 console.log(`  total                 ${rows.length}   (${Object.entries(byState).map(([s, n]) => `${s} ${n}`).join(", ")})`);
